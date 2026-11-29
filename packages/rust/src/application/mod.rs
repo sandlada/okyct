@@ -3,6 +3,7 @@ pub mod build_dynamic_scheme;
 pub mod create_palettes;
 pub mod harmonize;
 pub(crate) mod internal;
+pub(crate) mod lookup_scheme_token_role;
 pub mod resolve_custom_colors;
 pub mod stacking;
 pub mod state_layers;

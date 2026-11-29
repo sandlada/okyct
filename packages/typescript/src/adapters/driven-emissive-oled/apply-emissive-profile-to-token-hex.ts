@@ -1,6 +1,7 @@
 
 import { hexToOkyct, okyctToHex, trimAsciiWhitespace } from '../../domain/index.ts'
 import { EmissivePanelTypes, type EmissivePanelType } from '../../ports/index.ts'
+import { lookupSchemeTokenRoleKind } from '../../application/index.ts'
 import { EmissivePanelSpecs } from './emissive-panel-specs.ts'
 import { applyBlueBurnInGuard } from './apply-blue-burn-in-guard.ts'
 import { applySubpixelEdgeCompensation } from './internal/apply-subpixel-edge-compensation.ts'
@@ -56,13 +57,25 @@ export function applyEmissiveProfileToTokenHex(
   }
 
   if (options.antiFringing) {
-    const roleKind = lowerKey.includes('on')
-      ? 'foreground'
-      : lowerKey.includes('surface')
-      ? 'surface'
-      : 'accent'
-    outHex = applySubpixelEdgeCompensation(outHex, options.profile, roleKind)
+    outHex = applySubpixelEdgeCompensation(outHex, options.profile, classifyEmissiveTokenRole(key))
   }
 
   return outHex
+}
+
+function classifyEmissiveTokenRole(key: string): 'foreground' | 'surface' | 'accent' {
+  const known = lookupSchemeTokenRoleKind(key)
+  if (known !== undefined) return known
+  if (isOnPrefixForeground(key)) return 'foreground'
+  const lowerKey = key.toLowerCase()
+  if (lowerKey.includes('surface') || lowerKey.includes('background')) return 'surface'
+  return 'accent'
+}
+
+function isOnPrefixForeground(key: string): boolean {
+  if (key.length >= 3 && key.startsWith('on') && key.charAt(2) >= 'A' && key.charAt(2) <= 'Z') {
+    return true
+  }
+  const lowerKey = key.toLowerCase()
+  return lowerKey.startsWith('on-') || lowerKey.startsWith('on_')
 }

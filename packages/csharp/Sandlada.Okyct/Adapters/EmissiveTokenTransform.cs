@@ -1,3 +1,4 @@
+using Sandlada.Okyct.Application;
 using Sandlada.Okyct.Ports.Inbound;
 using static Sandlada.Okyct.Domain.Services.ColorScience;
 
@@ -30,11 +31,24 @@ public sealed partial class DisplayPhysics
         var output = tone == 0 ? "#000000" : OkyctToHex(color with { T = tone });
         if (options.BurnInGuard) output = ApplyBlueBurnInGuard(output);
         if (options.AntiFringing)
-        {
-            var role = name.Contains("on") ? SchemeRoleKind.Foreground :
-                name.Contains("surface") ? SchemeRoleKind.Surface : SchemeRoleKind.Accent;
-            output = ApplySubpixelEdgeCompensation(output, options.Profile, role);
-        }
+            output = ApplySubpixelEdgeCompensation(output, options.Profile, ClassifyEmissiveTokenRole(key));
         return output;
+    }
+
+    private static SchemeRoleKind ClassifyEmissiveTokenRole(string key)
+    {
+        if (DynamicSchemes.LookupSchemeTokenRoleKind(key) is { } known) return known;
+        if (IsOnPrefixForeground(key)) return SchemeRoleKind.Foreground;
+        var lower = key.ToLowerInvariant();
+        if (lower.Contains("surface") || lower.Contains("background")) return SchemeRoleKind.Surface;
+        return SchemeRoleKind.Accent;
+    }
+
+    private static bool IsOnPrefixForeground(string key)
+    {
+        if (key.Length >= 3 && key.StartsWith("on", StringComparison.Ordinal) && key[2] is >= 'A' and <= 'Z')
+            return true;
+        return key.StartsWith("on-", StringComparison.OrdinalIgnoreCase)
+            || key.StartsWith("on_", StringComparison.OrdinalIgnoreCase);
     }
 }

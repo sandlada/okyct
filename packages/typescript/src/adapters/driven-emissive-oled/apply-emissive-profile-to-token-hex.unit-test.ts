@@ -14,3 +14,26 @@ test('applyEmissiveProfileToTokenHex transforms tokens per panel profile and rej
     /Invalid emissive profile/
   )
 })
+
+test('applyEmissiveProfileToTokenHex classifies micro-oled roles from the scheme map', () => {
+  const options = { profile: 'micro-oled-xr' as const, antiFringing: true }
+  const accent = applyEmissiveProfileToTokenHex('primary', '#FF0000', options)
+  assert.equal(accent, '#ee392b')
+
+  for (const key of ['secondary', 'primaryContainer', 'primary-container', 'brandBlue']) {
+    assert.equal(applyEmissiveProfileToTokenHex(key, '#FF0000', options), accent, key)
+  }
+
+  for (const key of [
+    'onPrimary',
+    'surfaceContainer',
+    'onBrand',
+    'on-brand',
+    'brandSurface',
+    'outline',
+    'outlineVariant',
+    'outline-variant',
+  ]) {
+    assert.equal(applyEmissiveProfileToTokenHex(key, '#FF0000', options), '#ff0000', key)
+  }
+})

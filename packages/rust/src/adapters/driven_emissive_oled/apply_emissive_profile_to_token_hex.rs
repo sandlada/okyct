@@ -1,3 +1,4 @@
+use crate::application::lookup_scheme_token_role::lookup_scheme_token_role_kind;
 use crate::domain::models::{ColorConversionOptions, Okyct, OkyctError};
 use crate::domain::services::{hex_to_okyct, okyct_to_hex, trim_ascii_whitespace};
 use crate::ports::inbound::EmissivePanelType;
@@ -70,15 +71,69 @@ pub fn apply_emissive_profile_to_token_hex(
     }
 
     if anti_fringing {
-        let role_kind = if lower_key.contains("on") {
-            EmissiveRoleKind::Foreground
-        } else if lower_key.contains("surface") {
-            EmissiveRoleKind::Surface
-        } else {
-            EmissiveRoleKind::Accent
-        };
-        out_hex = apply_subpixel_edge_compensation(&out_hex, profile, role_kind)?;
+        out_hex = apply_subpixel_edge_compensation(&out_hex, profile, classify_emissive_token_role(key))?;
     }
 
     Ok(out_hex)
+}
+
+fn classify_emissive_token_role(key: &str) -> EmissiveRoleKind {
+    if let Some(kind) = lookup_scheme_token_role_kind(key) {
+        return kind;
+    }
+    if is_on_prefix_foreground(key) {
+        return EmissiveRoleKind::Foreground;
+    }
+    let lower_key = key.to_ascii_lowercase();
+    if lower_key.contains("surface") || lower_key.contains("background") {
+        return EmissiveRoleKind::Surface;
+    }
+    EmissiveRoleKind::Accent
+}
+
+fn is_on_prefix_foreground(key: &str) -> bool {
+    let bytes = key.as_bytes();
+    if bytes.len() >= 3 && bytes[0] == b'o' && bytes[1] == b'n' && bytes[2].is_ascii_uppercase() {
+        return true;
+    }
+    let lower_key = key.to_ascii_lowercase();
+    lower_key.starts_with("on-") || lower_key.starts_with("on_")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::apply_emissive_profile_to_token_hex;
+    use crate::ports::inbound::EmissivePanelType;
+
+    fn apply(key: &str) -> String {
+        apply_emissive_profile_to_token_hex(
+            key,
+            "#FF0000",
+            EmissivePanelType::MicroOledXr,
+            false,
+            true,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn apply_emissive_profile_classifies_micro_oled_roles() {
+        let accent = apply("primary");
+        assert_eq!(accent, "#ee392b");
+        for key in ["secondary", "primaryContainer", "primary-container", "brandBlue"] {
+            assert_eq!(apply(key), accent, "{key}");
+        }
+        for key in [
+            "onPrimary",
+            "surfaceContainer",
+            "onBrand",
+            "on-brand",
+            "brandSurface",
+            "outline",
+            "outlineVariant",
+            "outline-variant",
+        ] {
+            assert_eq!(apply(key), "#ff0000", "{key}");
+        }
+    }
 }
