@@ -10,7 +10,7 @@ use crate::ports::inbound::{
     AmbientSurround, BuildDynamicSchemeOptions, DynamicSchemeColors, EmissivePanelType, PaletteSet,
     SystemColorToken, ThemeMode, TonalPalettePort,
 };
-use crate::ports::outbound::{DisplayPhysicsPort, EmissiveRoleKind, default_panel_spec};
+use crate::ports::outbound::{DisplayPhysicsPort, EmissiveRoleKind};
 use super::internal::refine_tone_for_contrast::refine_tone_for_contrast;
 use super::internal::scheme_token_role_map::{
     SchemeRoleKind, normalize_state_layer_states, scheme_token_role,
@@ -65,7 +65,7 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
     options: &BuildDynamicSchemeOptions,
     physics_port: Option<&dyn DisplayPhysicsPort>,
 ) -> Result<DynamicSchemeColors, OkyctError> {
-    if !options.contrast_level.is_finite() {
+    if !(-1.0..=1.0).contains(&options.contrast_level) {
         return Err(OkyctError::new(format!(
             "Invalid contrastLevel: {}. Expected a finite number in [-1.0, 1.0].",
             options.contrast_level
@@ -78,17 +78,18 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
     let abl_guard = options.emissive.abl_guard;
 
     let is_dark = options.mode == ThemeMode::Dark;
-    let base_c = options.contrast_level.clamp(-1.0, 1.0);
+    let base_c = options.contrast_level;
     let c = if options.ambient == AmbientSurround::Bright {
         (base_c + 0.35).min(1.0)
     } else {
         base_c
     };
 
-    let panel_spec = match physics_port {
-        Some(port) => port.get_panel_spec(profile),
-        None => default_panel_spec(profile),
+    let physics_port = match physics_port {
+        Some(port) => port,
+        None => return Err(OkyctError::new("A display physics port is required.")),
     };
+    let panel_spec = physics_port.get_panel_spec(profile);
 
     let ambient_peak_cap = if options.ambient == AmbientSurround::Darkroom {
         90.0
@@ -419,17 +420,15 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
             return Ok("#000000".to_string());
         }
         let mut hex = palette.tone(tone)?;
-        if let Some(port) = physics_port {
-            if burn_in_guard && role_kind != SchemeRoleKind::Surface {
-                hex = port.apply_blue_burn_in_guard(&hex, 0.22, 3.0)?;
-            }
-            if anti_fringing {
-                hex = port.apply_subpixel_edge_compensation(
-                    &hex,
-                    profile,
-                    to_emissive_role_kind(role_kind),
-                )?;
-            }
+        if burn_in_guard && role_kind != SchemeRoleKind::Surface {
+            hex = physics_port.apply_blue_burn_in_guard(&hex, 0.22, 3.0)?;
+        }
+        if anti_fringing {
+            hex = physics_port.apply_subpixel_edge_compensation(
+                &hex,
+                profile,
+                to_emissive_role_kind(role_kind),
+            )?;
         }
         Ok(hex)
     };
@@ -599,7 +598,7 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
     }
 
     let mut okyct_map: BTreeMap<SystemColorToken, Okyct> = BTreeMap::new();
-    let has_physics_color_transform = physics_port.is_some() && (burn_in_guard || anti_fringing);
+    let has_physics_color_transform = burn_in_guard || anti_fringing;
 
     for token in SystemColorToken::ALL {
         let measured = hex_to_okyct(&resolved_colors[&token])?;

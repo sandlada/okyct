@@ -90,7 +90,7 @@ pub fn resolve_custom_colors(
     primary_seed_hex: &str,
     options: &ResolveCustomColorsOptions,
 ) -> Result<Vec<ResolvedCustomColor>, OkyctError> {
-    if !options.contrast_level.is_finite() {
+    if !(-1.0..=1.0).contains(&options.contrast_level) {
         return Err(OkyctError::new(format!(
             "Invalid contrastLevel: {}. Expected a finite number in [-1.0, 1.0].",
             options.contrast_level
@@ -98,17 +98,17 @@ pub fn resolve_custom_colors(
     }
 
     let is_dark = options.mode == ThemeMode::Dark;
-    let clamped_contrast = options.contrast_level.clamp(-1.0, 1.0);
-    let target_ratio = if clamped_contrast >= 0.8 {
+    let contrast_level = options.contrast_level;
+    let target_ratio = if contrast_level >= 0.8 {
         7.0
-    } else if clamped_contrast >= 0.35 {
+    } else if contrast_level >= 0.35 {
         5.8
     } else {
         4.5
     };
-    let target_apca = if clamped_contrast >= 0.8 {
+    let target_apca = if contrast_level >= 0.8 {
         75.0
-    } else if clamped_contrast >= 0.35 {
+    } else if contrast_level >= 0.35 {
         65.0
     } else {
         60.0
@@ -166,8 +166,8 @@ pub fn resolve_custom_colors(
         let palette = TonalPalette::from_hex(&effective_hex, TonalPaletteOptions::default())?;
 
         let color_tone = if is_dark {
-            if clamped_contrast > 0.3 { 86.0 } else { 80.0 }
-        } else if clamped_contrast > 0.3 {
+            if contrast_level > 0.3 { 86.0 } else { 80.0 }
+        } else if contrast_level > 0.3 {
             32.0
         } else {
             40.0

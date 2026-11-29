@@ -128,13 +128,13 @@ impl OkyctTheme {
 
 pub fn create_theme(options: &CreateThemeOptions) -> Result<OkyctTheme, OkyctError> {
     let source_okyct = hex_to_okyct(&options.source_hex)?;
-    if !options.contrast_level.is_finite() {
+    if !(-1.0..=1.0).contains(&options.contrast_level) {
         return Err(OkyctError::new(format!(
             "Invalid contrastLevel: {}. Expected a finite number in [-1.0, 1.0].",
             options.contrast_level
         )));
     }
-    let contrast_level = options.contrast_level.clamp(-1.0, 1.0);
+    let contrast_level = options.contrast_level;
 
     let palettes = create_palettes_from_source(
         &options.source_hex,

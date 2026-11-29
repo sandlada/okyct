@@ -77,7 +77,7 @@ export function resolveCustomColors(
     throw new Error(`Invalid theme mode: "${String(mode)}". Expected one of: ${ThemeModes.join(', ')}.`)
   }
   const rawContrast = options.contrastLevel ?? 0.0
-  if (!Number.isFinite(rawContrast)) {
+  if (!Number.isFinite(rawContrast) || rawContrast < -1.0 || rawContrast > 1.0) {
     throw new Error(`Invalid contrastLevel: ${rawContrast}. Expected a finite number in [-1.0, 1.0].`)
   }
   const contrastMetric = options.contrastMetric ?? 'both'
@@ -88,9 +88,9 @@ export function resolveCustomColors(
   }
 
   const isDark = mode === 'dark'
-  const clampedContrast = Math.max(-1.0, Math.min(1.0, rawContrast))
-  const targetRatio = clampedContrast >= 0.8 ? 7.0 : clampedContrast >= 0.35 ? 5.8 : 4.5
-  const targetApca = clampedContrast >= 0.8 ? 75 : clampedContrast >= 0.35 ? 65 : 60
+  const contrastLevel = rawContrast
+  const targetRatio = contrastLevel >= 0.8 ? 7.0 : contrastLevel >= 0.35 ? 5.8 : 4.5
+  const targetApca = contrastLevel >= 0.8 ? 75 : contrastLevel >= 0.35 ? 65 : 60
   const requestedStates = normalizeStateLayerStates(options.stateLayers)
   const blendSpace = options.stateLayersBlendSpace ?? 'okyct'
   const contrastGuard = options.stateLayersContrastGuard ?? false
@@ -125,7 +125,7 @@ export function resolveCustomColors(
     const hueDiff = shortestHueDelta(harmOkyct.h, origOkyct.h)
     const palette = TonalPalette.fromHex(effectiveHex)
 
-    const colorTone = isDark ? (clampedContrast > 0.3 ? 86 : 80) : (clampedContrast > 0.3 ? 32 : 40)
+    const colorTone = isDark ? (contrastLevel > 0.3 ? 86 : 80) : (contrastLevel > 0.3 ? 32 : 40)
     const containerTone = isDark ? 30 : 90
 
     const colorHex = palette.tone(colorTone)

@@ -43,7 +43,7 @@ pub use ports::{
     AmbientSurround, AuditSchemeCvdOptions, BlendSpace, BuildDynamicSchemeOptions,
     ChannelPowerMw, ColorEmissiveTelemetry, ColorLayer, CompositedResult, ContrastAuditItem,
     ContrastRolePair, CreatePalettesOptions, CssColorMixSpace, CssSchemeMode, CustomColorInput,
-    CvdSeparabilityAuditItem, DEFAULT_EMISSIVE_PANEL_SPECS, DarkSurfaceTones,
+    CvdSeparabilityAuditItem, DarkSurfaceTones,
     DisplayPhysicsPort, DynamicSchemeColors, EmissivePanelSpec, EmissivePanelType,
     EmissiveRoleKind, EmissiveSchemeOptions, EmitterState, ExportCssVariablesOptions,
     ExportTailwindV4Options, ExportTokensBaseOptions, ExtractSeedsOptions, ExtractedSeedColor,
@@ -53,5 +53,4 @@ pub use ports::{
     StackStateInput, StackedContrastReport, StandardPaletteKey, StateLayerBlendSpace,
     StateLayerState, StateLayersOption, SubpixelGeometry, SystemColorToken, TailwindFallbackMode,
     ThemeMode, TokenExportFormat, TokenExporterPort, TonalPaletteOptions, TonalPalettePort,
-    default_panel_spec,
 };

@@ -14,3 +14,16 @@ test('createTheme builds complete light and dark schemes with palettes and custo
   assert.ok(theme.schemes.dark.primary)
   assert.equal(theme.customColors.light.length, 1)
 })
+
+test('createTheme rejects contrastLevel outside [-1, 1] and keeps the endpoints', () => {
+  assert.throws(
+    () => createTheme({ sourceHex: '#2563EB', contrastLevel: 2 }),
+    /Invalid contrastLevel: 2\. Expected a finite number in \[-1\.0, 1\.0\]\./
+  )
+  assert.throws(
+    () => createTheme({ sourceHex: '#2563EB', contrastLevel: -2 }),
+    /Invalid contrastLevel: -2\. Expected a finite number in \[-1\.0, 1\.0\]\./
+  )
+  assert.equal(createTheme({ sourceHex: '#2563EB', contrastLevel: -1 }).contrastLevel, -1)
+  assert.equal(createTheme({ sourceHex: '#2563EB', contrastLevel: 1 }).contrastLevel, 1)
+})

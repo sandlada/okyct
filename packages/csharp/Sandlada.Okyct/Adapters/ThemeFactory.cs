@@ -1,3 +1,4 @@
+using System.Globalization;
 using Sandlada.Okyct.Application;
 using Sandlada.Okyct.Domain.Models;
 using Sandlada.Okyct.Ports.Inbound;
@@ -26,9 +27,11 @@ public static class ThemeFactory
     {
         ArgumentNullException.ThrowIfNull(options);
         var source = HexToOkyct(options.SourceHex);
-        if (!double.IsFinite(options.ContrastLevel)) throw new ArgumentOutOfRangeException(nameof(options));
+        if (!double.IsFinite(options.ContrastLevel) || options.ContrastLevel is < -1 or > 1)
+            throw new ArgumentOutOfRangeException(nameof(options),
+                $"Invalid contrastLevel: {options.ContrastLevel.ToString(CultureInfo.InvariantCulture)}. Expected a finite number in [-1.0, 1.0].");
 
-        var contrast = Math.Clamp(options.ContrastLevel, -1, 1);
+        var contrast = options.ContrastLevel;
         var emissive = options.Emissive ?? new EmissiveSchemeOptions();
         var palettes = Palettes.CreatePalettesFromSource(options.SourceHex,
             new CreatePalettesOptions(options.Variant, options.HarmonizeSemantics, options.Gamut,

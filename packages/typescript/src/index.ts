@@ -181,6 +181,3 @@ export {
   type ContractValidationReport,
   type OledPowerAuditReport,
 } from './adapters/index.ts'
-
-// 5. Hexagonal architecture dependency guard
-export * from './architecture-guard.ts'

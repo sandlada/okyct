@@ -19,7 +19,7 @@
     "build:dev-app": "pnpm --filter @sandlada/dev-app run build",
     "build:demo": "pnpm --filter @sandlada/demo run build",
     "preview": "pnpm --filter @sandlada/site run preview",
-    "clean": "node -e \"['dist', 'packages/site/dist', 'packages/dev-app/dist', 'packages/demo/dist', 'packages/demo/.astro', 'packages/typescript/dist'].forEach(d => fs.rmSync(d, { recursive: true, force: true }))\"",
+    "clean": "node scripts/clean.mjs",
     "lint": "pnpm -r run lint",
     "lint:all": "pnpm -r run lint",
     "typecheck": "pnpm -r run lint"

@@ -1,7 +1,8 @@
 using System.Collections.ObjectModel;
 using Sandlada.Okyct.Ports.Inbound;
+using Sandlada.Okyct.Ports.Outbound;
 
-namespace Sandlada.Okyct.Ports.Outbound;
+namespace Sandlada.Okyct.Adapters;
 
 public static class EmissivePanelSpecs
 {

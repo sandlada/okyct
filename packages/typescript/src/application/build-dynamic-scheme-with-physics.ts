@@ -17,11 +17,8 @@ import {
   type BuildDynamicSchemeOptions,
   type DynamicSchemeColors,
   type EmissivePanelType,
-  type SystemColorToken,
-} from '../ports/index.ts'
-import {
-  DefaultEmissivePanelSpecs,
   type IDisplayPhysicsPort,
+  type SystemColorToken,
 } from '../ports/index.ts'
 import { refineToneForContrast } from './internal/refine-tone-for-contrast.ts'
 import { SchemeTokenRoleMap, normalizeStateLayerStates, type SchemeRoleKind } from './internal/scheme-token-role-map.ts'
@@ -64,7 +61,7 @@ export function buildDynamicSchemeWithPhysics(
     throw new Error(`Invalid theme mode: "${String(mode)}". Expected one of: ${ThemeModes.join(', ')}.`)
   }
   const contrastLevel = options.contrastLevel ?? 0.0
-  if (!Number.isFinite(contrastLevel)) {
+  if (!Number.isFinite(contrastLevel) || contrastLevel < -1.0 || contrastLevel > 1.0) {
     throw new Error(`Invalid contrastLevel: ${contrastLevel}. Expected a finite number in [-1.0, 1.0].`)
   }
   const contrastMetric = options.contrastMetric ?? 'both'
@@ -92,11 +89,12 @@ export function buildDynamicSchemeWithPhysics(
   const ablGuard = emissiveOptions.ablGuard ?? false
 
   const isDark = mode === 'dark'
-  const baseC = Math.max(-1.0, Math.min(1.0, contrastLevel))
+  const baseC = contrastLevel
   const c = ambient === 'bright' ? Math.min(1.0, baseC + 0.35) : baseC
-  const panelSpec = physicsPort
-    ? physicsPort.getPanelSpec(profile)
-    : DefaultEmissivePanelSpecs[profile]
+  if (!physicsPort) {
+    throw new Error('A display physics port is required.')
+  }
+  const panelSpec = physicsPort.getPanelSpec(profile)
 
   const ambientPeakCap = ambient === 'darkroom' ? 90 : 100
   const peakWhiteCap = Math.min(panelSpec.lightPeakToneCap, ambientPeakCap)

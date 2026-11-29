@@ -108,10 +108,10 @@ export function createTheme(sourceOrOptions: string | CreateThemeOptions): Okyct
   const harmonizeSemantics = opts.harmonizeSemantics ?? true
 
   const rawContrast = opts.contrastLevel ?? 0.0
-  if (!Number.isFinite(rawContrast)) {
+  if (!Number.isFinite(rawContrast) || rawContrast < -1.0 || rawContrast > 1.0) {
     throw new Error(`Invalid contrastLevel: ${rawContrast}. Expected a finite number in [-1.0, 1.0].`)
   }
-  const contrastLevel = Math.max(-1.0, Math.min(1.0, rawContrast))
+  const contrastLevel = rawContrast
   const contrastMetric: ContrastMetric = opts.contrastMetric ?? 'both'
 
   if (

@@ -66,4 +66,32 @@ public sealed class IntegrationTests
         await Assert.That(tsExport).DoesNotContain("\\uD83D\\uDE00");
         await Assert.That(w3cExport).Contains("品牌輔色😀 𠮷 \\\"literal \\\\uD83D\\\\uDE00\\\"");
     }
+
+    [Test]
+    public async Task ContrastLevelOutsideRangeThrowsAndBrightSurroundStillCaps()
+    {
+        var palettes = Palettes.CreatePalettesFromSource("#2563EB");
+        var physics = new DisplayPhysics();
+        Assert.Throws<ArgumentOutOfRangeException>(() => ThemeFactory.CreateTheme(
+            new CreateThemeOptions("#2563EB", ContrastLevel: 2)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => CustomColors.ResolveCustomColors(
+            [new CustomColorInput("brand", "#10B981")], "#2563EB", new ResolveCustomColorsOptions(ContrastLevel: -2)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => DynamicSchemes.BuildDynamicSchemeWithPhysics(
+            palettes, new BuildDynamicSchemeOptions(ContrastLevel: 1.5), physics));
+        Assert.Throws<ArgumentNullException>(() => DynamicSchemes.BuildDynamicSchemeWithPhysics(palettes));
+
+        var low = ThemeFactory.CreateTheme(new CreateThemeOptions("#2563EB", ContrastLevel: -1));
+        var high = ThemeFactory.CreateTheme(new CreateThemeOptions("#2563EB", ContrastLevel: 1));
+        await Assert.That(low.ContrastLevel).IsEqualTo(-1);
+        await Assert.That(high.ContrastLevel).IsEqualTo(1);
+
+        var boosted = DynamicSchemes.BuildDynamicSchemeWithPhysics(palettes,
+            new BuildDynamicSchemeOptions(ContrastLevel: 0.8, Ambient: AmbientSurround.Bright), physics);
+        var capped = DynamicSchemes.BuildDynamicSchemeWithPhysics(palettes,
+            new BuildDynamicSchemeOptions(ContrastLevel: 1, Ambient: AmbientSurround.Bright), physics);
+        await Assert.That(boosted["primary"]).IsEqualTo(capped["primary"]);
+        await Assert.That(EmissivePanelSpecs.Default[EmissivePanelType.AmoledAntiSmear].DarkSurfaceTones.Surface)
+            .IsEqualTo(4);
+        await Assert.That(EmissivePanelSpecs.Default[EmissivePanelType.OledTrueBlack].Badge).IsEqualTo("T=0 Pixel Cutoff");
+    }
 }

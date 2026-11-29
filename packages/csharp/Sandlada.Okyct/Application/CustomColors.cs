@@ -13,12 +13,14 @@ public static class CustomColors
     {
         ArgumentNullException.ThrowIfNull(configs);
         options ??= new();
-        if (!Enum.IsDefined(options.Mode) || !double.IsFinite(options.ContrastLevel) ||
-            !Enum.IsDefined(options.ContrastMetric))
+        if (!Enum.IsDefined(options.Mode) || !Enum.IsDefined(options.ContrastMetric))
             throw new ArgumentOutOfRangeException(nameof(options));
+        if (!double.IsFinite(options.ContrastLevel) || options.ContrastLevel is < -1 or > 1)
+            throw new ArgumentOutOfRangeException(nameof(options),
+                $"Invalid contrastLevel: {options.ContrastLevel.ToString(CultureInfo.InvariantCulture)}. Expected a finite number in [-1.0, 1.0].");
 
         var dark = options.Mode == ThemeMode.Dark;
-        var contrast = Math.Clamp(options.ContrastLevel, -1, 1);
+        var contrast = options.ContrastLevel;
         var minRatio = contrast >= 0.8 ? 7.0 : contrast >= 0.35 ? 5.8 : 4.5;
         var minApca = contrast >= 0.8 ? 75 : contrast >= 0.35 ? 65 : 60;
         var states = options.StateLayers?.Distinct().Order().ToArray() ?? [];

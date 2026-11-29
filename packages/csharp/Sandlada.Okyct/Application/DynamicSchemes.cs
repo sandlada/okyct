@@ -16,10 +16,13 @@ public static partial class DynamicSchemes
         ArgumentNullException.ThrowIfNull(palettes);
         options ??= new();
         var emissive = options.Emissive ?? new EmissiveSchemeOptions();
-        if (!Enum.IsDefined(options.Mode) || !double.IsFinite(options.ContrastLevel) ||
+        if (!Enum.IsDefined(options.Mode) ||
             !Enum.IsDefined(options.ContrastMetric) || !Enum.IsDefined(options.Ambient) ||
             !Enum.IsDefined(emissive.Profile))
             throw new ArgumentOutOfRangeException(nameof(options));
+        if (!double.IsFinite(options.ContrastLevel) || options.ContrastLevel is < -1 or > 1)
+            throw new ArgumentOutOfRangeException(nameof(options),
+                $"Invalid contrastLevel: {options.ContrastLevel.ToString(CultureInfo.InvariantCulture)}. Expected a finite number in [-1.0, 1.0].");
 
         PaletteSet<ITonalPalettePort> roles = new(palettes.Primary, palettes.Secondary, palettes.Tertiary,
             palettes.Neutral, palettes.NeutralVariant, palettes.Error, palettes.Warning, palettes.Success, palettes.Info);
@@ -28,10 +31,12 @@ public static partial class DynamicSchemes
         var isAmoled = emissive.Profile == EmissivePanelType.AmoledAntiSmear;
         var bright = options.Ambient == AmbientSurround.Bright;
         var darkroom = options.Ambient == AmbientSurround.Darkroom;
-        var contrast = Math.Clamp(options.ContrastLevel, -1, 1);
+        var contrast = options.ContrastLevel;
         if (bright) contrast = Math.Min(1, contrast + 0.35);
 
-        var panel = physics?.GetPanelSpec(emissive.Profile) ?? EmissivePanelSpecs.Default[emissive.Profile];
+        if (physics is null)
+            throw new ArgumentNullException(nameof(physics), "A display physics port is required.");
+        var panel = physics.GetPanelSpec(emissive.Profile);
         var peakCap = Math.Min(panel.LightPeakToneCap, darkroom ? 90 : 100);
         var foregroundCap = emissive.AntiFringing && isXr ? Math.Min(peakCap, 92) :
             emissive.AntiFringing && isAmoled ? Math.Min(peakCap, 97) : peakCap;
@@ -61,7 +66,6 @@ public static partial class DynamicSchemes
         {
             if (tone <= 0) return "#000000";
             var hex = role.Palette(roles).Tone(tone);
-            if (physics is null) return hex;
             if (emissive.BurnInGuard && role.Kind != SchemeRoleKind.Surface)
                 hex = physics.ApplyBlueBurnInGuard(hex);
             if (emissive.AntiFringing)
@@ -117,7 +121,7 @@ public static partial class DynamicSchemes
             var role = Roles[token];
             var palette = role.Palette(roles);
             var target = palette.ToneOkyct(measured.T, palette.Gamut);
-            if (physics is not null && (emissive.BurnInGuard || emissive.AntiFringing) &&
+            if ((emissive.BurnInGuard || emissive.AntiFringing) &&
                 (role.Kind != SchemeRoleKind.Surface || emissive.AntiFringing))
             {
                 if (palette.Gamut == GamutTarget.Srgb)

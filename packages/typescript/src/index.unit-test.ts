@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import * as root from './index.ts'
 import {
   EmissivePanelTypes,
   StandardTones,
@@ -8,11 +9,13 @@ import {
   createTheme,
   hexToOkyct,
   okyctToHex,
-  verifyHexagonalArchitectureBoundaries,
 } from './index.ts'
 
 test('root index barrel exports core APIs and constants', () => {
-  assert.equal(verifyHexagonalArchitectureBoundaries().passed, true)
+  assert.equal(typeof createTheme, 'function')
+  assert.equal(typeof hexToOkyct, 'function')
+  assert.equal(typeof buildDynamicScheme, 'function')
+  assert.equal('verifyHexagonalArchitectureBoundaries' in root, false)
   assert.ok(StandardTones.includes(40))
   assert.ok(EmissivePanelTypes.includes('oled-true-black'))
 
