@@ -1,6 +1,6 @@
 # @sandlada/okyct
 
-OKYCT 感知色彩模型与自发光动态配色引擎（TypeScript 核心实现）。`@sandlada/okyct` 已发布，`latest` 为 `0.0.1-20261114.c`。
+OKYCT 感知色彩模型与自发光动态配色引擎（TypeScript 核心实现）。`@sandlada/okyct` 已发布至 NPM，版本以本目录 `package.json` 为准。
 
 ## 核心特性
 

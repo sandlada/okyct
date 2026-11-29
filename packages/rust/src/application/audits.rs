@@ -136,10 +136,76 @@ mod tests {
     use super::audit_scheme_contrast;
     use crate::application::build_dynamic_scheme::build_dynamic_scheme_with_physics;
     use crate::application::create_palettes::create_palettes_from_source;
+    use crate::domain::models::OkyctError;
     use crate::domain::services::get_contrast_ratio;
     use crate::ports::inbound::{
-        BuildDynamicSchemeOptions, CreatePalettesOptions, SystemColorToken, ThemeMode,
+        BuildDynamicSchemeOptions, CreatePalettesOptions, DynamicSchemeColors, EmissivePanelType,
+        SystemColorToken, ThemeMode,
     };
+    use crate::ports::outbound::{
+        ColorEmissiveTelemetry, DarkSurfaceTones, DisplayPhysicsPort, EmissivePanelSpec,
+        EmissiveRoleKind, SchemeEmissiveReport, SubpixelGeometry,
+    };
+
+    struct StandardLcdPhysics;
+
+    impl DisplayPhysicsPort for StandardLcdPhysics {
+        fn get_panel_spec(&self, profile: EmissivePanelType) -> EmissivePanelSpec {
+            EmissivePanelSpec {
+                id: profile,
+                name: "Standard LCD",
+                short_name: "Standard LCD",
+                badge: "Global Backlight",
+                subpixel_geometry: SubpixelGeometry::RgbStripe,
+                geometry_label: "RGB Stripe",
+                description: "Standard LCD test stub.",
+                dark_surface_tones: DarkSurfaceTones {
+                    lowest: 4.0,
+                    surface: 6.0,
+                    low: 10.0,
+                    container: 12.0,
+                    high: 17.0,
+                    highest: 22.0,
+                    bright: 24.0,
+                },
+                light_peak_tone_cap: 100.0,
+                smear_rise_time_ms: 4.5,
+            }
+        }
+
+        fn apply_blue_burn_in_guard(
+            &self,
+            _hex: &str,
+            _max_blue_attenuation: f64,
+            _hue_shift_deg: f64,
+        ) -> Result<String, OkyctError> {
+            Err(OkyctError::new("unused in this test"))
+        }
+
+        fn apply_subpixel_edge_compensation(
+            &self,
+            _hex: &str,
+            _profile: EmissivePanelType,
+            _role_kind: EmissiveRoleKind,
+        ) -> Result<String, OkyctError> {
+            Err(OkyctError::new("unused in this test"))
+        }
+
+        fn compute_color_emissive_telemetry(
+            &self,
+            _hex: &str,
+        ) -> Result<ColorEmissiveTelemetry, OkyctError> {
+            Err(OkyctError::new("unused in this test"))
+        }
+
+        fn analyze_emissive_scheme_metrics(
+            &self,
+            _scheme: &DynamicSchemeColors,
+            _profile: EmissivePanelType,
+        ) -> Result<SchemeEmissiveReport, OkyctError> {
+            Err(OkyctError::new("unused in this test"))
+        }
+    }
 
     #[test]
     fn outline_variant_stays_decorative_and_outside_the_contrast_closure() {
@@ -150,7 +216,8 @@ mod tests {
             contrast_level: 0.0,
             ..BuildDynamicSchemeOptions::default()
         };
-        let scheme = build_dynamic_scheme_with_physics(&palettes, &options, None).unwrap();
+        let physics = StandardLcdPhysics;
+        let scheme = build_dynamic_scheme_with_physics(&palettes, &options, Some(&physics)).unwrap();
         let items = audit_scheme_contrast(&scheme).unwrap();
         assert!(items
             .iter()

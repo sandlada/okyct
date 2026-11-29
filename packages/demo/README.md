@@ -1,6 +1,6 @@
 # `@sandlada/demo`
 
-Interactive Material Design 3 (`m3.material.io`) style showcase built with **Astro** for **StackBlitz** live preview, powered by `@sandlada/okyct@0.0.1-20261114.b`.
+Interactive Material Design 3 (`m3.material.io`) style showcase built with **Astro** for **StackBlitz** live preview, powered by `@sandlada/okyct`.
 
 ## Features
 

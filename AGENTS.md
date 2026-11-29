@@ -1,6 +1,6 @@
 # OKYCT — AI 编码代理指南
 
-> 产品名：**OKYCT**（Monorepo 与多语言生态统称 `okyct`）｜ NPM 全称：`@sandlada/okyct`（已发布，`latest` 为 `0.0.1-20261114.c`）｜ 前端工作台：**OKYCT Studio**（`@sandlada/site`）
+> 产品名：**OKYCT**（Monorepo 与多语言生态统称 `okyct`）｜ NPM 全称：`@sandlada/okyct`（已发布）｜ 前端工作台：**OKYCT Studio**（`@sandlada/site`）
 > 自研 OKYCT 感知色彩模型与自发光动态配色系统，集成自发光显示物理优化（OLED / AMOLED / MicroOLED）、WCAG 2.1 / APCA 双对比度保证，借鉴 MCU 变体与按需定制 MD3 CSS Tokens 规范。
 > 本文件为整个代码库的**架构唯一权威声明（SSOT）**；所有 AI 编码代理必须严格遵守本文档所规定的分层边界、编码范式、数学不变量与架构取舍。
 
@@ -13,7 +13,7 @@
 OKYCT 是 Sandlada 打造的自研感知色彩模型与自发光动态配色系统：
 - **产品命名与多语言生态规划**：
   - 本产品的官方名称为 **OKYCT**。
-  - TypeScript 核心引擎 NPM 包全称为 **`@sandlada/okyct`**（已发布，`latest` 为 `0.0.1-20261114.c`）。
+  - TypeScript 核心引擎 NPM 包全称为 **`@sandlada/okyct`**（已发布）。当前版本以 `packages/typescript/package.json` 为准。
   - 项目未来还将陆续发布 **Dart**（面向 Flutter 生态）、**Rust**（面向高性能系统与底层渲染管线）等其他编程语言的算法实现；因此，包含所有核心实现与工具链的整个多语言项目统称为 **`okyct`**。
   - 前端可视化工作台应用（位于 `packages/site`）在用户界面（UI）与产品宣传中的名称统一为 **「OKYCT Studio」**（严禁使用旧代号 ChromaForge）。
 

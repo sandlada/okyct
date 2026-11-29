@@ -1,3 +1,4 @@
+using Sandlada.Okyct.Adapters;
 using Sandlada.Okyct.Application;
 using Sandlada.Okyct.Domain.Services;
 using Sandlada.Okyct.Ports.Inbound;
@@ -12,7 +13,8 @@ public sealed class SchemeContrastClosureTests
         var palettes = Palettes.CreatePalettesFromSource("#2563EB");
         var scheme = DynamicSchemes.BuildDynamicSchemeWithPhysics(
             palettes,
-            new BuildDynamicSchemeOptions(ThemeMode.Light, 0));
+            new BuildDynamicSchemeOptions(ThemeMode.Light, 0),
+            new DisplayPhysics());
         var items = DynamicSchemes.AuditSchemeContrast(scheme);
         await Assert.That(items.Any(item => item.FgRole == "outlineVariant")).IsFalse();
         var ratio = ColorScience.GetContrastRatio(scheme["outlineVariant"], scheme["surface"]);
