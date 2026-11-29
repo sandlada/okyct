@@ -7,6 +7,7 @@ import type {
 import { roundToDecimals } from './internal/round-to-decimals.ts'
 
 export function auditSchemeContrast(scheme: DynamicSchemeColors): ContrastAuditItem[] {
+  // `outlineVariant` is decorative, excluded from this closure, and does not promise 3:1 against `surface`. The audited pairs are the only closure.
   const pairs: ReadonlyArray<{
     fg: SystemColorToken
     bg: SystemColorToken

@@ -32,13 +32,13 @@ import {
   solveTonesForContrast,
   stackLayers,
   stackStateLayers,
-  verifyHexagonalArchitectureBoundaries,
   EmissivePanelTypes,
   StandardTones,
   StateLayerStates,
   StatefulSystemColorTokens,
   ThemeModes,
 } from '../src/index.ts'
+import { verifyHexagonalArchitectureBoundaries } from '../src/architecture-guard.ts'
 import { applyBlueBurnInGuard } from '../src/adapters/driven-emissive-oled/index.ts'
 
 test('hexagonal architecture boundaries verify cleanly against real src/ import graph', () => {
@@ -133,7 +133,7 @@ test('cusp-compress preserves chroma better than preserve-tone with zero hue dri
   assert.match(okyctToDisplayP3Css({ h: 140, c: 0.3, t: 75 }, { gamutMapping: 'cusp-compress' }), /^color\(display-p3 /)
 })
 
-test('dynamic schemes achieve 100% WCAG 2.1 and APCA compliance across extreme seeds, panels, and contrast levels', () => {
+test('registered contrast pairs all meet their WCAG 2.1 and APCA thresholds across extreme seeds, panels, and contrast levels', () => {
   const seeds = ['#FFD600', '#2563EB', '#FF0000', '#00FF00', '#FF00FF', '#000000', '#FFFFFF', '#14B8A6']
   const contrasts = [-1.0, 0.0, 0.5, 1.0]
 

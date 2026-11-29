@@ -7,6 +7,7 @@ use crate::ports::inbound::{
     SystemColorToken,
 };
 
+// `outlineVariant` is decorative, excluded from this closure, and does not promise 3:1 against `surface`. The audited pairs are the only closure.
 const CONTRAST_AUDIT_PAIRS: [(SystemColorToken, SystemColorToken, f64, f64); 23] = [
     (SystemColorToken::OnPrimary, SystemColorToken::Primary, 4.5, 60.0),
     (SystemColorToken::OnPrimaryContainer, SystemColorToken::PrimaryContainer, 4.5, 60.0),
@@ -128,4 +129,37 @@ pub fn audit_scheme_cvd(
         }
     }
     Ok(items)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::audit_scheme_contrast;
+    use crate::application::build_dynamic_scheme::build_dynamic_scheme_with_physics;
+    use crate::application::create_palettes::create_palettes_from_source;
+    use crate::domain::services::get_contrast_ratio;
+    use crate::ports::inbound::{
+        BuildDynamicSchemeOptions, CreatePalettesOptions, SystemColorToken, ThemeMode,
+    };
+
+    #[test]
+    fn outline_variant_stays_decorative_and_outside_the_contrast_closure() {
+        let palettes =
+            create_palettes_from_source("#2563EB", CreatePalettesOptions::default()).unwrap();
+        let options = BuildDynamicSchemeOptions {
+            mode: ThemeMode::Light,
+            contrast_level: 0.0,
+            ..BuildDynamicSchemeOptions::default()
+        };
+        let scheme = build_dynamic_scheme_with_physics(&palettes, &options, None).unwrap();
+        let items = audit_scheme_contrast(&scheme).unwrap();
+        assert!(items
+            .iter()
+            .all(|item| item.fg_role != SystemColorToken::OutlineVariant));
+        let ratio = get_contrast_ratio(
+            scheme.get(SystemColorToken::OutlineVariant).into(),
+            scheme.get(SystemColorToken::Surface).into(),
+        )
+        .unwrap();
+        assert!(ratio < 3.0);
+    }
 }

@@ -65,6 +65,7 @@ public static partial class DynamicSchemes
         ["shadow"] = new(palettes => palettes.Neutral, SchemeRoleKind.Surface, null)
     };
 
+    // `outlineVariant` is decorative, excluded from this closure, and does not promise 3:1 against `surface`. The audited pairs are the only closure.
     private static readonly ContrastPair[] Pairs =
     [
         new("onPrimary", "primary", false),
