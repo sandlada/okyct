@@ -1,14 +1,15 @@
 # @sandlada/okyct
 
-OKYCT 感知色彩模型与自发光动态配色引擎（TypeScript 核心实现，尚未发布至 NPM）。
+OKYCT 感知色彩模型与自发光动态配色引擎（TypeScript 核心实现）。`@sandlada/okyct` 已发布，`latest` 为 `0.0.1-20261114.c`。
 
 ## 核心特性
 
 - **OKYCT 色彩模型**：OKLab 极坐标色相角 $H$ 与色度 $C$，结合锚定 CIE 1931 相对亮度 $Y$ 的视明度 $T \in [0, 100]$。
 - **牛顿切线求解器**：单变量解析导数迭代，无外部运行时依赖。
-- **Cusp 尖峰折返**：sRGB / Display P3 色域映射，保持色相零漂移（$\Delta H = 0^\circ$）。
+- **Cusp 尖峰折返**：sRGB / Display P3 色域映射。映射后的 sRGB hex 色相稳定是预算：浮点 cusp 收纳 $\Delta H < 0.1^\circ$，8-bit hex 量化 $\Delta H \le 0.5^\circ$。
+- **OKLCH 导出**：`okyctToOklchCss` 是未映射的 CSS Color 4 字符串，不压入 sRGB 或 Display P3。`okyctToHex` / `okyctToRgb` 会做色域映射。
 - **自发光显示优化**：支持 `oled-true-black`、`amoled-anti-smear`、`micro-oled-xr` 预设及蓝光防烧屏约束。
-- **$O(1)$ 对比度求解**：WCAG 2.1 闭式反求与 APCA ($L_c$) 审计。
+- **对比度求解**：WCAG 2.1 的 Tone 求解是对比度比值的闭式反演。APCA 的 Tone 求解是本库轮廓：闭式估计后按整数 Tone 步进修正，并用 `Math.round` 将 Lc 取整，同时简化 Tone/Y。这条路径不是纯 $O(1)$ 闭式。
 - **MD3 Tokens 导出**：按需生成精简 Tokens，支持 CSS Variables、Tailwind v4、W3C Design Tokens 与 TypeScript。
 
 ## 快速使用
@@ -26,6 +27,8 @@ const css = exportTheme(theme, {
   format: TokenExportFormats.CssVariables,
 })
 ```
+
+`scheme()`、`tokens()`、`auditContrast()` 与 `analyzeEmissive()` 在省略 `mode` 时默认为 `'dark'`。
 
 ### 导出入口
 

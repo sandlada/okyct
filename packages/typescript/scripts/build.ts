@@ -6,6 +6,7 @@ import * as esbuild from 'esbuild'
 
 const ScriptDir = path.dirname(fileURLToPath(import.meta.url))
 const PackageDir = path.resolve(ScriptDir, '..')
+const RepoRoot = path.resolve(PackageDir, '..', '..')
 const DistDir = path.join(PackageDir, 'dist')
 
 function resolveTscBin(): string {
@@ -141,6 +142,7 @@ execFileSync(process.execPath, [tscBin, '-p', 'tsconfig.build.json'], {
 
 const rewritten = rewriteDeclarationTsExtensions(DistDir)
 await buildIifeBundles(PackageDir, DistDir)
+fs.copyFileSync(path.join(RepoRoot, 'LICENSE'), path.join(PackageDir, 'LICENSE'))
 verifyDistOutput(DistDir, PackageDir)
 console.log(
   `[build] OK: compiled @sandlada/okyct ESM + IIFE (Okyct) into dist/ (rewrote ${rewritten} declaration files, verified publishConfig exports & CDN targets).`

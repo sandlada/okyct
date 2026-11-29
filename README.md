@@ -14,9 +14,9 @@ OKYCT is a perceptual color model and emissive dynamic color system developed by
 
 - **Perceptual Uniformity & Hue Fidelity**: Built on OKLab polar coordinates and CIE 1931 relative luminance, eliminating hue shifts and lightness distortions in the blue-violet region found in traditional color spaces.
 - **Ultra-Fast Pure Computation Engine**: Zero external runtime dependencies; pure TypeScript implementation delivering millisecond-level color space conversions and palette generation.
-- **Zero-Hue-Drift Gamut Mapping**: Supports sRGB and Display P3 wide-gamut mapping while keeping perceptual hue stable when converging at gamut boundaries.
+- **Mapped Hue Budget**: sRGB and Display P3 mapping keeps a hue-stability budget: floating-point cusp containment $\Delta H < 0.1^\circ$, and 8-bit hex quantization $\Delta H \le 0.5^\circ$.
 - **Emissive Display Physics Optimization**: Provides anti-black-smearing, burn-in prevention, and anti-halation modes tailored for OLED, AMOLED, and MicroOLED panels.
-- **Deterministic Accessibility Contrast**: Native support for WCAG 2.1 and APCA perceptual contrast calculation as well as closed-form target contrast inversion to guarantee text readability.
+- **Accessibility Contrast**: WCAG 2.1 tone solving is a closed-form inversion of the contrast ratio. APCA tone solving is a closed-form estimate, then an integer Tone step correction, with `Math.round` to integer Lc and Tone/Y simplifications.
 
 ## Installation
 

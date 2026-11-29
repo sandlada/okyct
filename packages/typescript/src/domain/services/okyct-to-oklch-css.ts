@@ -1,7 +1,7 @@
 /**
  * [Hexagonal Layer: Domain Service]
- * Exports an OKYCT color directly to a floating-point CSS Color 4 oklch() string,
- * bypassing 8-bit sRGB integer quantization for zero quantization hue drift.
+ * Exports an OKYCT color as an unmapped CSS Color 4 oklch() string.
+ * It does not compress into sRGB or Display P3. okyctToHex and okyctToRgb do map.
  */
 
 import type { OKYCT } from '../models/index.ts'

@@ -1,6 +1,6 @@
 # OKYCT — AI 编码代理指南
 
-> 产品名：**OKYCT**（Monorepo 与多语言生态统称 `okyct`）｜ NPM 全称：`@sandlada/okyct`（暂未发布）｜ 前端工作台：**OKYCT Studio**（`@sandlada/site`）
+> 产品名：**OKYCT**（Monorepo 与多语言生态统称 `okyct`）｜ NPM 全称：`@sandlada/okyct`（已发布，`latest` 为 `0.0.1-20261114.c`）｜ 前端工作台：**OKYCT Studio**（`@sandlada/site`）
 > 自研 OKYCT 感知色彩模型与自发光动态配色系统，集成自发光显示物理优化（OLED / AMOLED / MicroOLED）、WCAG 2.1 / APCA 双对比度保证，借鉴 MCU 变体与按需定制 MD3 CSS Tokens 规范。
 > 本文件为整个代码库的**架构唯一权威声明（SSOT）**；所有 AI 编码代理必须严格遵守本文档所规定的分层边界、编码范式、数学不变量与架构取舍。
 
@@ -13,7 +13,7 @@
 OKYCT 是 Sandlada 打造的自研感知色彩模型与自发光动态配色系统：
 - **产品命名与多语言生态规划**：
   - 本产品的官方名称为 **OKYCT**。
-  - TypeScript 核心引擎 NPM 包全称为 **`@sandlada/okyct`**（目前处于内部开发阶段，尚未正式对外发布）。
+  - TypeScript 核心引擎 NPM 包全称为 **`@sandlada/okyct`**（已发布，`latest` 为 `0.0.1-20261114.c`）。
   - 项目未来还将陆续发布 **Dart**（面向 Flutter 生态）、**Rust**（面向高性能系统与底层渲染管线）等其他编程语言的算法实现；因此，包含所有核心实现与工具链的整个多语言项目统称为 **`okyct`**。
   - 前端可视化工作台应用（位于 `packages/site`）在用户界面（UI）与产品宣传中的名称统一为 **「OKYCT Studio」**（严禁使用旧代号 ChromaForge）。
 
@@ -22,7 +22,7 @@ OKYCT 是 Sandlada 打造的自研感知色彩模型与自发光动态配色系�
   1. **感知保真度**：克服 CAM16 在蓝紫区域（$240^\circ \sim 300^\circ$）逆向色相扭曲与蓝变紫（Abney 效应）。
   2. **计算性能**：替代 Google HCT 嵌套双重二分搜索（双重 Transcendental 算子），以单变量牛顿切线法实现 $4 \sim 5$ 倍极速收敛，纯 TypeScript 运行无外部依赖。
   3. **显示物理工程**：提供真实的 OLED / AMOLED / MicroOLED 面板物理特性映射（消除 120Hz 滑动果冻黑拖影、抑制蓝色有机发光材料过快老化烧屏、消除 XR Pancake 透镜内反射眩光）。
-  4. **数学级无障碍保证**：Tone 与 CIE 1931 $Y$ 严格双射，WCAG 2.1 与 APCA 对比度完全独立于色相，提供 $O(1)$ 代数闭式反求。
+  4. **数学级无障碍保证**：Tone 与 CIE 1931 $Y$ 严格双射，对比度与色相解耦。WCAG 2.1 的 Tone 求解是对比度比值的闭式反演。APCA 的 Tone 求解是本库轮廓：闭式估计后按整数 Tone 步进修正，并用 `Math.round` 将 Lc 取整，同时简化 Tone/Y。该路径不是纯 $O(1)$ 闭式。
 
 ### 1.2 MCU 与 MD3 借鉴范围说明
 
@@ -31,7 +31,7 @@ OKYCT 并非复刻 Google Material Color Utilities (MCU) 算法库与面向对�
 2. **对比度区间连续调节设计 (-1.0 ~ 1.0)**：借鉴连续对比度缩放因子的交互与计算维度（`contrastLevel: -1.0 ~ 1.0`），动态伸缩前景与背景的 Tone 明度差。
 3. **Material Design 3 CSS Tokens 令牌设计**：借鉴其系统色彩命名规范与角色语义体系（如 `--md-sys-color-*`）。由于官方 MD3 CSS Tokens 体系庞大，本项目由开发者按需维护自定义的精简 Tokens 列表，只生成实际需要的 Tokens，绝不机械生成多余无用的 Tokens。
 
-OKYCT 的核心始终建立在自研的感知色彩科学（OKLab 极角 + CIE Y Tone）、单变量牛顿切线快速求解器、自发光面板物理优化与 $O(1)$ 闭式无障碍对比度代数求解之上。
+OKYCT 的核心始终建立在自研的感知色彩科学（OKLab 极角 + CIE Y Tone）、单变量牛顿切线快速求解器与自发光面板物理优化之上。WCAG 2.1 的 Tone 求解是对比度比值的闭式反演；APCA 的 Tone 求解是闭式估计加整数 Tone 步进修正（`Math.round` 取整 Lc，并简化 Tone/Y），不是纯 $O(1)$ 闭式。
 
 ### 1.3 技术选型清单
 
@@ -120,7 +120,7 @@ $$\frac{dY}{dL} = -0.12174 \cdot l^2 + 3.33677 \cdot m^2 - 0.21503 \cdot s^2$$
 
 当用户指定高色度或经过色相旋转时，目标颜色可能超出 sRGB 或 Display P3 色域：
 - **拒绝简单通道截断（RGB Clipping）**：若直接对超出范围的通道调用 `Math.min(1, Math.max(0, c))`，会导致严重的感知色相扭曲（如鲜亮深红漂移至橘黄、纯蓝泛白发紫）。
-- **尖峰折返射线求交**：在固定感知色相角度 $H$ 的垂直剖面上，计算色域外壳尖峰（Cusp），沿恒定色相射线向内收敛色度 $C$，**保证色相角度 $\Delta H \equiv 0^\circ$ 绝对零漂移**。
+- **尖峰折返射线求交**：在固定感知色相角度 $H$ 的垂直剖面上，计算色域外壳尖峰（Cusp），沿恒定色相射线向内收敛色度 $C$。映射到 sRGB hex 的色相稳定是预算：浮点 cusp 收纳 $\Delta H < 0.1^\circ$，8-bit hex 量化 $\Delta H \le 0.5^\circ$。
 
 ### 3.4 自发光显示物理优化 (Emissive Display Physics)
 
@@ -133,11 +133,11 @@ $$\frac{dY}{dL} = -0.12174 \cdot l^2 + 3.33677 \cdot m^2 - 0.21503 \cdot s^2$$
    $$P_{\text{pixel}} = w_R \cdot R^\gamma + w_G \cdot G^\gamma + w_B \cdot B^\gamma \quad (w_R = 1.05,\, w_G = 0.85,\, w_B = 2.40)$$
    蓝色发光材料量子效率最低、产热与衰减最大，提供高危蓝光区间（$H \in [225^\circ, 305^\circ]$）防烧屏自适应色度平滑约束。
 
-### 3.5 $O(1)$ 无障碍对比度代数求解
+### 3.5 无障碍对比度求解
 
 由于 Tone 与 CIE $Y$ 完全双射，WCAG 2.1 对比度：
 $$\text{Ratio} = \frac{\max(Y_1, Y_2) + 0.05}{\min(Y_1, Y_2) + 0.05}$$
-与色相、色度完全解耦。给定背景色 Tone 与目标比例（4.5:1 或 7.0:1），引擎可通过封闭代数方程直接在 $O(1)$ 时间内反求出深色/浅色前景 Tone 阈值，无需任何穷举搜索。同时内置 APCA ($L_c$) 感知对比度模型。
+与色相、色度完全解耦。给定背景色 Tone 与目标比例（4.5:1 或 7.0:1），引擎可通过封闭代数方程直接在 $O(1)$ 时间内反求出深色/浅色前景 Tone 阈值，无需任何穷举搜索。APCA 的 Tone 求解是本库轮廓：闭式估计后按整数 Tone 步进修正，并用 `Math.round` 将 Lc 取整，同时简化 Tone/Y。该路径不是纯 $O(1)$ 闭式。
 
 ### 3.6 按需定制 MD3 CSS Tokens 动态调色与 N 层感知叠加
 
@@ -188,7 +188,7 @@ flowchart TD
 ### 取舍 4：Cusp 色域尖峰折返裁剪 VS 直接截断 RGB 通道
 - **冲突场景**：当调节高色度超出 sRGB 边界时，简单执行 `clamp(0, 1)` 通道截断会导致感知色相发生剧烈旋转（如鲜亮红色直接漂移为橘黄甚至土黄）。
 - **架构决策**：自研尖峰锚定折返（Cusp-Anchored Gamut Mapping），在保持 Tone 严格不变的前提下，沿恒定色相角度射线平滑收敛色度至色域边界。
-- **得到 (Gain)**：色相绝对零漂移（$\Delta H = 0^\circ$），高光色阶过渡平滑，无色带断层撕裂。
+- **得到 (Gain)**：映射到 sRGB hex 的色相稳定是预算（浮点 cusp 收纳 $\Delta H < 0.1^\circ$，8-bit hex 量化 $\Delta H \le 0.5^\circ$），高光色阶过渡平滑，无色带断层撕裂。
 - **牺牲 (Sacrifice)**：在色域死角无法展现超越 sRGB 物理极限的极高纯色（但在 Display P3 设备上可无损拓展）。
 
 ### 取舍 5：AMOLED 防黑拖影起辉 (T=4) VS 纯黑极限断电 (T=0)

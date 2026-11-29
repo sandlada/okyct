@@ -10,12 +10,12 @@
    通过 Vite 与 TypeScript 别名直接引用 `packages/typescript/src/index.ts`，零中间产物阻隔，热更新实时调试算法。
 2. **全过程透明度 (Transparency Trace)**：
    - 种子色色度空间参数全量解构（OKLab $L, a, b$、极坐标 $H, C$、CIE 1931 $Y$、Tone、单变量牛顿切线法求解步数与微秒级耗时、OLED 加权功耗）。
-   - 13 级色阶全透明计算细节（生理色度包络衰减、Cusp 尖峰折返状态、$\Delta H$ 绝对零漂移保证）。
+   - 13 级色阶全透明计算细节（生理色度包络衰减、Cusp 尖峰折返状态、映射后 sRGB hex 色相预算：浮点 cusp $\Delta H < 0.1^\circ$，8-bit $\Delta H \le 0.5^\circ$）。
    - 53 个系统色彩 Token 的派生与映射图谱。
 3. **严谨结果合规性审计 (Compliance Audit)**：
    - **无障碍对比度合规**：17 组核心前景/背景配对实时计算 WCAG 2.1 比例与 APCA $L_c$ 得分，验证 AA/AAA 达标率。
    - **sRGB 色域越界审计**：检验全部 53 个 Token 通道是否在 $[0, 1]$ 内（0 越界率保证）。
-   - **色貌与数学不变量自检**：实时运行 `runColorimetricInvariantSuite()`，检验往返还原精度、Tone $\leftrightarrow$ $Y$ 双射单调性、360° 色相零漂移与 $O(1)$ 代数对比度反演方程。
+   - **色貌与数学不变量自检**：实时运行 `runColorimetricInvariantSuite()`，检验往返还原精度、Tone $\leftrightarrow$ $Y$ 双射单调性、360° 色相预算（浮点 $\Delta H < 0.1^\circ$，8-bit hex $\Delta H \le 0.5^\circ$），以及 WCAG 2.1 闭式反演与 APCA 的闭式估计加整数 Tone 步进修正。
    - **自发光硬件工程合规**：验证 AMOLED 120Hz 亚阈值微起辉（$T \ge 4$ 防果冻黑拖影）、MicroOLED XR Pancake 透镜防眩光限幅（$T \le 92$）及蓝色有机发光材料防烧屏平滑衰减。
    - **MD3 Token 规范完整性**：验证 53 个系统 Token（包含新增的 `inverseOnPrimary`, `inversePrimaryContainer`, `inverseOnPrimaryContainer`, `info`, `onInfo`, `infoContainer`, `onInfoContainer`）覆盖率 100%。
 4. **多模型色相漂移对比 (Hue Drift Compare)**：

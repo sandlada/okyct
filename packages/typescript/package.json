@@ -76,6 +76,8 @@
     "README.md",
     "LICENSE"
   ],
+  "unpkg": "./dist/okyct.iife.min.js",
+  "jsdelivr": "./dist/okyct.iife.min.js",
   "main": "./src/index.ts",
   "module": "./src/index.ts",
   "types": "./src/index.ts",

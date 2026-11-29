@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { hexToOkyct } from './hex-to-okyct.ts'
+import { okyctToHex } from './okyct-to-hex.ts'
 import { okyctToOklchCss } from './okyct-to-oklch-css.ts'
 import type { OKYCT } from '../models/index.ts'
 
@@ -18,6 +20,13 @@ describe('okyctToOklchCss', () => {
 
     const wrappedHue = okyctToOklchCss({ h: 360, c: 0.1, t: 60 })
     assert.ok(wrappedHue.endsWith('0.00)'))
+  })
+
+  it('keeps requested chroma while hex export gamut-maps the same color', () => {
+    const color = { h: 120, c: 0.4, t: 55 }
+    assert.match(okyctToOklchCss(color), /0\.4000/)
+    assert.equal(okyctToHex(color), '#778d00')
+    assert.ok(hexToOkyct('#778d00').c < 0.2)
   })
 
   it('throws on null, non-object, or invalid OKYCT coordinates', () => {
