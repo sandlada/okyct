@@ -7,6 +7,7 @@ import {
 } from '../../ports/index.ts'
 import { formatColorValue, formatSchemeToken, resolveExportColorFormat } from './internal/format-export-color.ts'
 import { registerTokenKey } from './internal/assert-no-token-collision.ts'
+import { customColorCssIdent } from './internal/custom-color-css-ident.ts'
 import { kebabCase } from './internal/kebab-case.ts'
 import {
   resolveCustomStateLayersForExport,
@@ -35,6 +36,7 @@ export function exportTailwindV4(
     customColorsLight = [],
     customColorsDark = [],
     fallback = 'light-dark',
+    includeTailwindEntry = false,
     stateLayers,
   } = options
 
@@ -74,10 +76,7 @@ export function exportTailwindV4(
   const customLines = customColorsLight
     .flatMap((color) => {
       const dark = darkByName.get(color.name) ?? color
-      const k = kebabCase(color.name)
-      if (!k) {
-        throw new Error(`Invalid custom color name: "${color.name}". Expected at least one alphanumeric word.`)
-      }
+      const k = customColorCssIdent(color.name)
       const sourceLabel = `custom color "${color.name}"`
       const reg = (cssVar: string) => {
         registerTokenKey(tailwindKeys, cssVar, sourceLabel, 'exportTailwindV4')
@@ -117,11 +116,11 @@ export function exportTailwindV4(
     })
     .join('\n')
 
-  return `/* Tailwind CSS v4 Theme Extension */
-@import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+  const entry = includeTailwindEntry === true
+    ? '@import "tailwindcss";\n@custom-variant dark (&:where(.dark, .dark *));\n\n'
+    : ''
 
-@theme {
+  return `/* Tailwind CSS v4 Theme Extension */\n${entry}@theme {
 ${systemLines}${customLines ? `\n\n  /* Custom Extended Semantic Tokens */\n${customLines}` : ''}
 }
 `

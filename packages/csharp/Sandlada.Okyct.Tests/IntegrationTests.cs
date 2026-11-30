@@ -55,10 +55,15 @@ public sealed class IntegrationTests
         var theme = ThemeFactory.CreateTheme(new CreateThemeOptions(
             "#2563eb",
             CustomColors: [new CustomColorInput("brandAccent😀", "#e93", Label: "品牌輔色😀 𠮷 \"literal \\uD83D\\uDE00\"")]));
-        foreach (var format in Enum.GetValues<TokenExportFormat>())
+        foreach (var format in new[] { TokenExportFormat.W3c, TokenExportFormat.Ts })
         {
             var exported = theme.Export(format);
             await Assert.That(exported).DoesNotContain("\r");
+        }
+        foreach (var format in new[] { TokenExportFormat.Css, TokenExportFormat.Tailwind })
+        {
+            var error = Assert.ThrowsExactly<ArgumentException>(() => theme.Export(format));
+            await Assert.That(error.Message).Contains("brandAccent😀");
         }
         var tsExport = theme.Export(TokenExportFormat.Ts);
         var w3cExport = theme.Export(TokenExportFormat.W3c);
@@ -94,4 +99,44 @@ public sealed class IntegrationTests
             .IsEqualTo(4);
         await Assert.That(EmissivePanelSpecs.Default[EmissivePanelType.OledTrueBlack].Badge).IsEqualTo("T=0 Pixel Cutoff");
     }
+
+    [Test]
+    public async Task CssAndTailwindExportersRejectIllegalCustomColorNames()
+    {
+        var theme = ThemeFactory.CreateTheme(new CreateThemeOptions("#2563eb"));
+        var exporter = new TokenExporter();
+        foreach (var name in new[] { "foo; } body { background: red", "foo.bar", "/*x*/", "123", "---" })
+        {
+            var color = SampleCustom(name);
+            var input = new ExportThemeInput(theme.LightScheme, theme.DarkScheme,
+                CustomColorsLight: [color], CustomColorsDark: [color]);
+            foreach (var mode in new[] { CssSchemeMode.LightDark, CssSchemeMode.Class })
+            {
+                var cssError = Assert.ThrowsExactly<ArgumentException>(() =>
+                    exporter.ExportCssVariables(input, new ExportThemeOptions(CssSchemeMode: mode)));
+                await Assert.That(cssError.Message).Contains(name);
+            }
+            var tailwindError = Assert.ThrowsExactly<ArgumentException>(() => exporter.ExportTailwindV4(input));
+            await Assert.That(tailwindError.Message).Contains(name);
+        }
+    }
+
+    [Test]
+    public async Task BrandBlueExportsAndTailwindEntryIsOptIn()
+    {
+        var theme = ThemeFactory.CreateTheme(new CreateThemeOptions("#2563eb",
+            CustomColors: [new CustomColorInput("brandBlue", "#1d4ed8")]));
+        var css = theme.Export();
+        await Assert.That(css).Contains("--md-custom-color-brand-blue:");
+        var tailwind = theme.Export(TokenExportFormat.Tailwind);
+        await Assert.That(tailwind).Contains("--color-brand-blue:");
+        await Assert.That(tailwind).DoesNotContain("@import");
+        await Assert.That(tailwind).DoesNotContain("@custom-variant");
+        var withEntry = theme.Export(TokenExportFormat.Tailwind, new ExportThemeOptions(IncludeTailwindEntry: true));
+        await Assert.That(withEntry).Contains("@import \"tailwindcss\";");
+        await Assert.That(withEntry).Contains("@custom-variant dark (&:where(.dark, .dark *));");
+    }
+
+    private static ResolvedCustomColor SampleCustom(string name) =>
+        new(name, name, name, "#ff0000", "#ff0000", 0, "#ff0000", "#000000", "#ffcccc", "#330000", 5, 5, 60, 60);
 }

@@ -12,6 +12,7 @@ import {
 import type { CssColorFormat } from '../../domain/index.ts'
 import { formatColorValue, formatSchemeToken, resolveExportColorFormat } from './internal/format-export-color.ts'
 import { registerTokenKey } from './internal/assert-no-token-collision.ts'
+import { customColorCssIdent } from './internal/custom-color-css-ident.ts'
 import { kebabCase } from './internal/kebab-case.ts'
 import {
   resolveCustomStateLayersForExport,
@@ -25,10 +26,7 @@ const customTuple = (
   colorFormat: CssColorFormat,
   stateLayers?: StateLayersOption
 ) => {
-  const k = kebabCase(color.name)
-  if (!k) {
-    throw new Error(`Invalid custom color name: "${color.name}". Expected at least one alphanumeric word.`)
-  }
+  const k = customColorCssIdent(color.name)
   const { colorStates, onColorStates, containerStates, onContainerStates } =
     resolveCustomStateLayersForExport(color, stateLayers)
   return [

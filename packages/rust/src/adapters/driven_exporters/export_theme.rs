@@ -26,6 +26,7 @@ pub struct ExportThemeOptions {
     pub format: TokenExportFormat,
     pub css_scheme_mode: CssSchemeMode,
     pub tailwind_fallback: TailwindFallbackMode,
+    pub include_tailwind_entry: bool,
     pub state_layers: Option<StateLayersOption>,
     pub color_format: CssColorFormat,
 }
@@ -57,6 +58,7 @@ pub fn export_theme<P: TonalPalettePort + Clone>(
             &ExportTailwindV4Options {
                 base,
                 fallback: options.tailwind_fallback,
+                include_tailwind_entry: options.include_tailwind_entry,
             },
         ),
         TokenExportFormat::W3c => {

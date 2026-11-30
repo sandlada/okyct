@@ -34,6 +34,7 @@ export interface ExportCssVariablesOptions<
 
 export interface ExportTailwindV4Options extends ExportTokensBaseOptions {
   fallback?: TailwindFallbackMode
+  includeTailwindEntry?: boolean
 }
 
 export interface ITokenExporterPort<TPalette extends ITonalPalettePort = ITonalPalettePort> {

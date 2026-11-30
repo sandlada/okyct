@@ -143,19 +143,41 @@ fixtures.push({ api: 'telemetry', args: [], expected: theme.analyzeEmissive() })
 for (const px of ['#000000', '#000001', '#010101', '#020202']) {
   fixtures.push({ api: 'pixelTelemetry', args: [px], expected: adapters.computeColorEmissiveTelemetry(px) })
 }
+
+function exportFixture(format, colorFormat, cssSchemeMode) {
+  try {
+    const output = theme.export(format, {
+      colorFormat,
+      stateLayers: ['pressed'],
+      ...(cssSchemeMode ? { cssSchemeMode } : {}),
+    })
+    return { output }
+  } catch (error) {
+    if (format === 'css' || format === 'tailwind') return { throws: true }
+    throw error
+  }
+}
+
 for (const format of ['css', 'tailwind', 'w3c', 'ts']) {
   for (const colorFormat of ['hex', 'oklch', 'display-p3']) {
-    const output = theme.export(format, { colorFormat, stateLayers: ['pressed'] })
+    const result = exportFixture(format, colorFormat)
+    if (result.throws) {
+      fixtures.push({ api: 'exportHash', args: [format, colorFormat, 'light-dark'], throws: true })
+      continue
+    }
     if (format === 'w3c' && colorFormat === 'hex') {
-      fixtures.push({ api: 'exportJson', args: [colorFormat], expected: JSON.parse(output) })
+      fixtures.push({ api: 'exportJson', args: [colorFormat], expected: JSON.parse(result.output) })
     } else {
       fixtures.push({ api: 'exportHash', args: [format, colorFormat, 'light-dark'],
-        expected: createHash('sha256').update(output).digest('hex') })
+        expected: createHash('sha256').update(result.output).digest('hex') })
     }
   }
 }
-fixtures.push({ api: 'exportHash', args: ['css', 'hex', 'class'],
-  expected: createHash('sha256').update(theme.export('css', { cssSchemeMode: 'class', stateLayers: ['pressed'] })).digest('hex') })
+const classCss = exportFixture('css', 'hex', 'class')
+fixtures.push(classCss.throws
+  ? { api: 'exportHash', args: ['css', 'hex', 'class'], throws: true }
+  : { api: 'exportHash', args: ['css', 'hex', 'class'],
+      expected: createHash('sha256').update(classCss.output).digest('hex') })
 
 const source = {
   '--PrimaryAccent': '#f07',

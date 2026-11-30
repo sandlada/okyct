@@ -8,7 +8,7 @@ use crate::ports::inbound::{
 use crate::ports::outbound::{CssSchemeMode, ExportCssVariablesOptions};
 use super::internal::assert_no_token_collision::register_token_key;
 use super::internal::format_export_color::{format_color_value, format_scheme_token};
-use super::internal::kebab_case::kebab_case;
+use super::internal::kebab_case::{custom_color_css_ident, kebab_case};
 use super::internal::resolve_export_state_layers::{
     resolve_custom_state_layers_for_export, resolve_system_state_layers_for_export,
 };
@@ -18,13 +18,7 @@ fn custom_tuple(
     color_format: CssColorFormat,
     state_layers: Option<&StateLayersOption>,
 ) -> Result<Vec<(String, String)>, OkyctError> {
-    let k = kebab_case(&color.name);
-    if k.is_empty() {
-        return Err(OkyctError::new(format!(
-            "Invalid custom color name: \"{}\". Expected at least one alphanumeric word.",
-            color.name
-        )));
-    }
+    let k = custom_color_css_ident(&color.name)?;
 
     let resolved = resolve_custom_state_layers_for_export(color, state_layers)?;
     let mut pairs = Vec::new();

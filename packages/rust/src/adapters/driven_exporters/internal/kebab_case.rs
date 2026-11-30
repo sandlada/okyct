@@ -1,3 +1,4 @@
+use crate::domain::models::OkyctError;
 use crate::domain::services::trim_ascii_whitespace;
 
 pub fn kebab_case(input: &str) -> String {
@@ -31,4 +32,30 @@ pub fn kebab_case(input: &str) -> String {
         result.push_str(&word.to_ascii_lowercase());
     }
     result
+}
+
+pub fn custom_color_css_ident(name: &str) -> Result<String, OkyctError> {
+    let ident = kebab_case(name);
+    if ident.is_empty() {
+        return Err(OkyctError::new(format!(
+            "Invalid custom color name: \"{name}\". Expected at least one alphanumeric word."
+        )));
+    }
+    if !is_custom_color_css_ident(&ident) {
+        return Err(OkyctError::new(format!(
+            "Invalid custom color name: \"{name}\". Expected a CSS ident matching ^[a-z][a-z0-9-]*$ after kebab-case."
+        )));
+    }
+    Ok(ident)
+}
+
+fn is_custom_color_css_ident(ident: &str) -> bool {
+    let mut chars = ident.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    if !first.is_ascii_lowercase() {
+        return false;
+    }
+    chars.all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '-')
 }

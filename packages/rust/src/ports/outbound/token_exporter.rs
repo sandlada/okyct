@@ -59,6 +59,7 @@ pub struct ExportCssVariablesOptions<P> {
 pub struct ExportTailwindV4Options {
     pub base: ExportTokensBaseOptions,
     pub fallback: TailwindFallbackMode,
+    pub include_tailwind_entry: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]

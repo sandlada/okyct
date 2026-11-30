@@ -7,7 +7,7 @@ use crate::ports::inbound::{
 use crate::ports::outbound::{ExportTailwindV4Options, TailwindFallbackMode};
 use super::internal::assert_no_token_collision::register_token_key;
 use super::internal::format_export_color::{format_color_value, format_scheme_token};
-use super::internal::kebab_case::kebab_case;
+use super::internal::kebab_case::{custom_color_css_ident, kebab_case};
 use super::internal::resolve_export_state_layers::{
     resolve_custom_state_layers_for_export, resolve_system_state_layers_for_export,
 };
@@ -81,13 +81,7 @@ pub fn export_tailwind_v4(
     let mut custom_lines = Vec::new();
     for color in custom_light {
         let dark = dark_by_name.get(color.name.as_str()).copied().unwrap_or(color);
-        let k = kebab_case(&color.name);
-        if k.is_empty() {
-            return Err(OkyctError::new(format!(
-                "Invalid custom color name: \"{}\". Expected at least one alphanumeric word.",
-                color.name
-            )));
-        }
+        let k = custom_color_css_ident(&color.name)?;
         let source_label = format!("custom color \"{}\"", color.name);
 
         let light_custom = resolve_custom_state_layers_for_export(color, state_layers)?;
@@ -218,8 +212,13 @@ pub fn export_tailwind_v4(
         format!("\n\n  /* Custom Extended Semantic Tokens */\n{}", custom_lines.join("\n"))
     };
 
+    let prelude = if options.include_tailwind_entry {
+        "@import \"tailwindcss\";\n@custom-variant dark (&:where(.dark, .dark *));\n\n"
+    } else {
+        ""
+    };
     Ok(format!(
-        "/* Tailwind CSS v4 Theme Extension */\n@import \"tailwindcss\";\n@custom-variant dark (&:where(.dark, .dark *));\n\n@theme {{\n{}{custom_block}\n}}\n",
+        "/* Tailwind CSS v4 Theme Extension */\n{prelude}@theme {{\n{}{custom_block}\n}}\n",
         system_lines.join("\n")
     ))
 }

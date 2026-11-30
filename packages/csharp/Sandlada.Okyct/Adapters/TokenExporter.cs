@@ -97,8 +97,10 @@ public sealed partial class TokenExporter : ITokenExporterPort
         var custom = PairedCssCustomEntries(input, options)
             .Select(entry => Alias(entry.Key, "--md-custom-color-", entry.Light, entry.Dark)).ToArray();
 
-        return "/* Tailwind CSS v4 Theme Extension */\n@import \"tailwindcss\";\n" +
-            "@custom-variant dark (&:where(.dark, .dark *));\n\n@theme {\n" +
+        var prelude = options.IncludeTailwindEntry
+            ? "@import \"tailwindcss\";\n@custom-variant dark (&:where(.dark, .dark *));\n\n"
+            : "";
+        return "/* Tailwind CSS v4 Theme Extension */\n" + prelude + "@theme {\n" +
             string.Join('\n', system) + (custom.Length == 0 ? "" :
                 "\n\n  /* Custom Extended Semantic Tokens */\n" + string.Join('\n', custom)) + "\n}\n";
     }
@@ -195,8 +197,7 @@ public sealed partial class TokenExporter : ITokenExporterPort
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var color in custom ?? [])
         {
-            var name = KebabCase(color.Name);
-            if (name.Length == 0) throw new ArgumentException("Expected a non-empty custom color name.");
+            var name = CustomColorCssIdent(color.Name);
             foreach (var role in CustomRoles(color))
             {
                 var key = (role.Key.StartsWith("on", StringComparison.Ordinal) ? "on-" : "") + name +
@@ -278,6 +279,30 @@ public sealed partial class TokenExporter : ITokenExporterPort
     }
 
     internal static string KebabCase(string text) => string.Join('-', Words(text).Select(word => word.ToLowerInvariant()));
+
+    private static string CustomColorCssIdent(string name)
+    {
+        var ident = KebabCase(name);
+        if (ident.Length == 0)
+            throw new ArgumentException($"Invalid custom color name: \"{name}\". Expected at least one alphanumeric word.");
+        if (!IsCustomColorCssIdent(ident))
+            throw new ArgumentException($"Invalid custom color name: \"{name}\". Expected a CSS ident matching ^[a-z][a-z0-9-]*$ after kebab-case.");
+        return ident;
+    }
+
+    private static bool IsCustomColorCssIdent(string ident)
+    {
+        if (ident.Length == 0 || !IsAsciiLower(ident[0])) return false;
+        for (var index = 1; index < ident.Length; index++)
+        {
+            var ch = ident[index];
+            if (!IsAsciiLower(ch) && !IsAsciiDigit(ch) && ch != '-') return false;
+        }
+        return true;
+    }
+
+    private static bool IsAsciiLower(char ch) => ch is >= 'a' and <= 'z';
+    private static bool IsAsciiDigit(char ch) => ch is >= '0' and <= '9';
 
     private static string Comment(string text) =>
         "  /* -------------------------------------------------------------\n     " + text +

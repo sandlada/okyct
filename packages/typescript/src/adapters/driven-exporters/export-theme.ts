@@ -35,6 +35,7 @@ export interface ExportThemeOptions {
   format?: TokenExportFormat
   cssSchemeMode?: CssSchemeMode
   tailwindFallback?: TailwindFallbackMode
+  includeTailwindEntry?: boolean
   stateLayers?: StateLayersOption
   colorFormat?: CssColorFormat
 }
@@ -90,6 +91,7 @@ export function exportTheme(
         customColorsLight,
         customColorsDark,
         fallback: options.tailwindFallback ?? 'light-dark',
+        includeTailwindEntry: options.includeTailwindEntry,
         stateLayers: options.stateLayers,
         colorFormat: options.colorFormat,
       })

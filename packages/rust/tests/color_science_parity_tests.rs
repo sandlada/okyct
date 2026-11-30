@@ -705,18 +705,26 @@ fn all_typescript_color_science_fixtures_pass() {
                     "class" => CssSchemeMode::Class,
                     _ => CssSchemeMode::LightDark,
                 };
-                let output = theme
-                    .export(&ExportThemeOptions {
-                        format,
-                        css_scheme_mode,
-                        state_layers: Some(StateLayersOption::Selected(vec![StateLayerState::Pressed])),
-                        color_format,
-                        ..Default::default()
-                    })
-                    .unwrap();
-                assert!(!output.contains('\r'), "{ctx} must use LF only");
-                let hash = sha256_hex(output.as_bytes());
-                assert_eq!(hash, expected.unwrap().as_str().unwrap(), "{ctx} SHA-256 mismatch");
+                let output = theme.export(&ExportThemeOptions {
+                    format,
+                    css_scheme_mode,
+                    state_layers: Some(StateLayersOption::Selected(vec![StateLayerState::Pressed])),
+                    color_format,
+                    ..Default::default()
+                });
+                if throws {
+                    let err = output.expect_err(&format!("{ctx} expected the export to fail"));
+                    assert!(
+                        err.message().contains("brandAccent😀"),
+                        "{ctx}: {}",
+                        err.message()
+                    );
+                } else {
+                    let output = output.unwrap();
+                    assert!(!output.contains('\r'), "{ctx} must use LF only");
+                    let hash = sha256_hex(output.as_bytes());
+                    assert_eq!(hash, expected.unwrap().as_str().unwrap(), "{ctx} SHA-256 mismatch");
+                }
             }
             "tokenOperators" => {
                 let source = okyct::TokenDictionary::from_entries(
