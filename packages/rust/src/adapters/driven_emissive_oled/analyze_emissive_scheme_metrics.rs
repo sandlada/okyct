@@ -1,10 +1,10 @@
+use super::compute_color_emissive_telemetry::compute_color_emissive_telemetry;
+use super::emissive_panel_specs::get_emissive_panel_spec;
 use crate::application::audit_scheme_contrast;
 use crate::domain::models::OkyctError;
 use crate::domain::services::hex_to_okyct;
 use crate::ports::inbound::{DynamicSchemeColors, EmissivePanelType, SystemColorToken};
 use crate::ports::outbound::{ChannelPowerMw, ContrastRolePair, SchemeEmissiveReport};
-use super::compute_color_emissive_telemetry::compute_color_emissive_telemetry;
-use super::emissive_panel_specs::get_emissive_panel_spec;
 
 const BACKPLANE_STATIC_MW: f64 = 95.0;
 const LCD_CONSTANT_BACKLIGHT_MW: f64 = 540.0;
@@ -120,13 +120,15 @@ pub fn analyze_emissive_scheme_metrics(
         }
     }
 
-    let primary_telemetry = compute_color_emissive_telemetry(scheme.get(SystemColorToken::Primary))?;
+    let primary_telemetry =
+        compute_color_emissive_telemetry(scheme.get(SystemColorToken::Primary))?;
     let effective_blue_stress =
         js_round(weighted_blue_stress * 0.55 + primary_telemetry.blue_stress_index * 0.45);
 
     let emissive_light_mw = weighted_r + weighted_g + weighted_b;
     let total_mw = js_round(BACKPLANE_STATIC_MW + emissive_light_mw);
-    let savings_pct = js_round(((LCD_CONSTANT_BACKLIGHT_MW - total_mw) / LCD_CONSTANT_BACKLIGHT_MW) * 100.0);
+    let savings_pct =
+        js_round(((LCD_CONSTANT_BACKLIGHT_MW - total_mw) / LCD_CONSTANT_BACKLIGHT_MW) * 100.0);
 
     let surf_tone = scheme.tones[&SystemColorToken::Surface];
     let low_tone = scheme.tones[&SystemColorToken::SurfaceContainerLowest];
@@ -171,7 +173,11 @@ pub fn analyze_emissive_scheme_metrics(
         apl_percent: js_round(weighted_apl * 10.0) / 10.0,
         abl_trigger_risk,
         blue_subpixel_stress_index: effective_blue_stress,
-        smear_rise_time_ms: if has_zero_cutoff { 18.5 } else { spec.smear_rise_time_ms },
+        smear_rise_time_ms: if has_zero_cutoff {
+            18.5
+        } else {
+            spec.smear_rise_time_ms
+        },
         black_smear_risk,
         pentile_fringing_risk,
         pixel_off_ratio_pct: js_round(pixel_off_area * 100.0),

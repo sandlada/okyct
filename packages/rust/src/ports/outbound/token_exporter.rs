@@ -1,8 +1,8 @@
-use crate::domain::models::{CssColorFormat, OkyctError};
 use super::super::inbound::palette_generation::{PaletteSet, TonalPalettePort};
 use super::super::inbound::scheme_building::{
     DynamicSchemeColors, ResolvedCustomColor, StateLayersOption,
 };
+use crate::domain::models::{CssColorFormat, OkyctError};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum CssSchemeMode {

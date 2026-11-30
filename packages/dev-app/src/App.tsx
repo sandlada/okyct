@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react'
 import {
-  type PaletteVariant,
+  type BuiltInVariantName,
   type EmissivePanelType,
+  getBuiltInVariant,
   createPalettesFromSource,
   buildDynamicScheme,
 } from '@sandlada/okyct'
@@ -13,7 +14,7 @@ import { analyzeSeedColor } from './utils/audit-runner.ts'
 
 export const App: React.FC = () => {
   const [seedHex, setSeedHex] = useState('#2563EB')
-  const [variant, setVariant] = useState<PaletteVariant>('tonalSpot')
+  const [variant, setVariant] = useState<BuiltInVariantName>('tonalSpot')
   const [contrastLevel, setContrastLevel] = useState<number>(0.0)
   const [panelType, setPanelType] = useState<EmissivePanelType>('amoled-anti-smear')
   const [themeMode, setThemeMode] = useState<'light' | 'dark' | 'split'>('dark')
@@ -31,9 +32,9 @@ export const App: React.FC = () => {
   // 2. 生成全套 TonalPalette 集合
   const palettes = useMemo(() => {
     try {
-      return createPalettesFromSource(seedHex, { variant })
+      return createPalettesFromSource(seedHex, { variant: getBuiltInVariant(variant) })
     } catch {
-      return createPalettesFromSource('#2563EB', { variant })
+      return createPalettesFromSource('#2563EB', { variant: getBuiltInVariant(variant) })
     }
   }, [seedHex, variant])
 

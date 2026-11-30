@@ -1,9 +1,9 @@
+use super::super::stacking::stack_layers;
 use crate::domain::models::{ColorToneInput, OkyctError};
 use crate::domain::services::get_contrast_ratio;
 use crate::ports::inbound::{
     BlendSpace, ColorLayer, StackOptions, StateLayerBlendSpace, StateLayerState,
 };
-use super::super::stacking::stack_layers;
 
 const MIN_CONTRAST_GUARD_RATIO: f64 = 4.5;
 
@@ -57,13 +57,16 @@ pub fn composite_guarded_state_hex(
     contrast_guard: bool,
 ) -> Result<String, OkyctError> {
     let nominal_opacity = state_opacity(state);
-    let nominal_hex = composite_state_hex(base_hex, overlay_hex, state, nominal_opacity, blend_space)?;
+    let nominal_hex =
+        composite_state_hex(base_hex, overlay_hex, state, nominal_opacity, blend_space)?;
 
     if !contrast_guard {
         return Ok(nominal_hex);
     }
-    if get_contrast_ratio(ColorToneInput::Hex(base_hex), ColorToneInput::Hex(overlay_hex))?
-        < MIN_CONTRAST_GUARD_RATIO
+    if get_contrast_ratio(
+        ColorToneInput::Hex(base_hex),
+        ColorToneInput::Hex(overlay_hex),
+    )? < MIN_CONTRAST_GUARD_RATIO
     {
         return Ok(nominal_hex);
     }

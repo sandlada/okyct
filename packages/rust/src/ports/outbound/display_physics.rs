@@ -1,7 +1,7 @@
-use crate::domain::models::OkyctError;
 use super::super::inbound::scheme_building::{
     DynamicSchemeColors, EmissivePanelType, SystemColorToken,
 };
+use crate::domain::models::OkyctError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SubpixelGeometry {
@@ -130,7 +130,10 @@ pub trait DisplayPhysicsPort {
         profile: EmissivePanelType,
         role_kind: EmissiveRoleKind,
     ) -> Result<String, OkyctError>;
-    fn compute_color_emissive_telemetry(&self, hex: &str) -> Result<ColorEmissiveTelemetry, OkyctError>;
+    fn compute_color_emissive_telemetry(
+        &self,
+        hex: &str,
+    ) -> Result<ColorEmissiveTelemetry, OkyctError>;
     fn analyze_emissive_scheme_metrics(
         &self,
         scheme: &DynamicSchemeColors,

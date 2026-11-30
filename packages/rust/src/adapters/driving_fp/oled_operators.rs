@@ -1,11 +1,11 @@
-use crate::domain::models::OkyctError;
-use crate::domain::services::trim_ascii_whitespace;
-use crate::ports::inbound::EmissivePanelType;
-use crate::ports::outbound::EmitterState;
 use super::super::driven_emissive_oled::{
     apply_blue_burn_in_guard, apply_emissive_profile_to_token_hex, compute_color_emissive_telemetry,
 };
 use super::token_dictionary::TokenDictionary;
+use crate::domain::models::OkyctError;
+use crate::domain::services::trim_ascii_whitespace;
+use crate::ports::inbound::EmissivePanelType;
+use crate::ports::outbound::EmitterState;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct OledPowerAuditReport {
@@ -41,7 +41,8 @@ pub fn optimize_for_oled(
 ) -> Result<TokenDictionary, OkyctError> {
     let mut result = TokenDictionary::new();
     for (k, v) in dict.iter() {
-        let next = apply_emissive_profile_to_token_hex(k, v, profile, burn_in_guard, anti_fringing)?;
+        let next =
+            apply_emissive_profile_to_token_hex(k, v, profile, burn_in_guard, anti_fringing)?;
         result.insert(k.to_string(), next);
     }
     Ok(result)

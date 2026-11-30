@@ -5,19 +5,12 @@
  */
 
 import type { CssColorFormat, GamutTarget, OKYCT } from '../../domain/models/index.ts'
+import type { PaletteVariant } from './palette-variant.port.ts'
+
+export { StandardPaletteKeys, type StandardPaletteKey } from './palette-variant.port.ts'
 
 export const StandardTones = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99, 100] as const
 export type StandardTone = (typeof StandardTones)[number]
-
-export const PaletteVariants = [
-  'tonalSpot',
-  'vibrant',
-  'expressive',
-  'neutral',
-  'monochrome',
-  'fidelity',
-] as const
-export type PaletteVariant = (typeof PaletteVariants)[number]
 
 export interface TonalPaletteOptions {
   gamut?: GamutTarget
@@ -41,19 +34,6 @@ export interface ITonalPalettePort {
   getAllTones(): Record<StandardTone, string>
 }
 
-export const StandardPaletteKeys = [
-  'primary',
-  'secondary',
-  'tertiary',
-  'neutral',
-  'neutralVariant',
-  'error',
-  'warning',
-  'success',
-  'info',
-] as const
-export type StandardPaletteKey = (typeof StandardPaletteKeys)[number]
-
 export interface PaletteSet<TPalette extends ITonalPalettePort = ITonalPalettePort> {
   primary: TPalette
   secondary: TPalette
@@ -64,6 +44,7 @@ export interface PaletteSet<TPalette extends ITonalPalettePort = ITonalPalettePo
   warning: TPalette
   success: TPalette
   info: TPalette
+  readonly extras: Readonly<Record<string, TPalette>>
 }
 
 export interface IPaletteGenerationPort<TPalette extends ITonalPalettePort = ITonalPalettePort> {

@@ -9,29 +9,139 @@ use crate::ports::inbound::{
 
 // `outlineVariant` is decorative, excluded from this closure, and does not promise 3:1 against `surface`. The audited pairs are the only closure.
 const CONTRAST_AUDIT_PAIRS: [(SystemColorToken, SystemColorToken, f64, f64); 23] = [
-    (SystemColorToken::OnPrimary, SystemColorToken::Primary, 4.5, 60.0),
-    (SystemColorToken::OnPrimaryContainer, SystemColorToken::PrimaryContainer, 4.5, 60.0),
-    (SystemColorToken::OnPrimaryFixed, SystemColorToken::PrimaryFixed, 4.5, 60.0),
-    (SystemColorToken::OnPrimaryFixedVariant, SystemColorToken::PrimaryFixedDim, 4.5, 60.0),
-    (SystemColorToken::OnSecondary, SystemColorToken::Secondary, 4.5, 60.0),
-    (SystemColorToken::OnSecondaryContainer, SystemColorToken::SecondaryContainer, 4.5, 60.0),
-    (SystemColorToken::OnTertiary, SystemColorToken::Tertiary, 4.5, 60.0),
-    (SystemColorToken::OnTertiaryContainer, SystemColorToken::TertiaryContainer, 4.5, 60.0),
-    (SystemColorToken::OnSurface, SystemColorToken::Surface, 4.5, 60.0),
-    (SystemColorToken::OnSurfaceVariant, SystemColorToken::SurfaceVariant, 4.5, 60.0),
-    (SystemColorToken::OnSurface, SystemColorToken::SurfaceContainer, 4.5, 60.0),
-    (SystemColorToken::OnError, SystemColorToken::Error, 4.5, 60.0),
-    (SystemColorToken::OnErrorContainer, SystemColorToken::ErrorContainer, 4.5, 60.0),
-    (SystemColorToken::OnWarning, SystemColorToken::Warning, 4.5, 60.0),
-    (SystemColorToken::OnWarningContainer, SystemColorToken::WarningContainer, 4.5, 60.0),
-    (SystemColorToken::OnSuccess, SystemColorToken::Success, 4.5, 60.0),
-    (SystemColorToken::OnSuccessContainer, SystemColorToken::SuccessContainer, 4.5, 60.0),
+    (
+        SystemColorToken::OnPrimary,
+        SystemColorToken::Primary,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnPrimaryContainer,
+        SystemColorToken::PrimaryContainer,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnPrimaryFixed,
+        SystemColorToken::PrimaryFixed,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnPrimaryFixedVariant,
+        SystemColorToken::PrimaryFixedDim,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnSecondary,
+        SystemColorToken::Secondary,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnSecondaryContainer,
+        SystemColorToken::SecondaryContainer,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnTertiary,
+        SystemColorToken::Tertiary,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnTertiaryContainer,
+        SystemColorToken::TertiaryContainer,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnSurface,
+        SystemColorToken::Surface,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnSurfaceVariant,
+        SystemColorToken::SurfaceVariant,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnSurface,
+        SystemColorToken::SurfaceContainer,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnError,
+        SystemColorToken::Error,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnErrorContainer,
+        SystemColorToken::ErrorContainer,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnWarning,
+        SystemColorToken::Warning,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnWarningContainer,
+        SystemColorToken::WarningContainer,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnSuccess,
+        SystemColorToken::Success,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::OnSuccessContainer,
+        SystemColorToken::SuccessContainer,
+        4.5,
+        60.0,
+    ),
     (SystemColorToken::OnInfo, SystemColorToken::Info, 4.5, 60.0),
-    (SystemColorToken::OnInfoContainer, SystemColorToken::InfoContainer, 4.5, 60.0),
-    (SystemColorToken::InverseOnSurface, SystemColorToken::InverseSurface, 4.5, 60.0),
-    (SystemColorToken::InverseOnPrimary, SystemColorToken::InversePrimary, 4.5, 60.0),
-    (SystemColorToken::InverseOnPrimaryContainer, SystemColorToken::InversePrimaryContainer, 4.5, 60.0),
-    (SystemColorToken::Outline, SystemColorToken::Surface, 3.0, 45.0),
+    (
+        SystemColorToken::OnInfoContainer,
+        SystemColorToken::InfoContainer,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::InverseOnSurface,
+        SystemColorToken::InverseSurface,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::InverseOnPrimary,
+        SystemColorToken::InversePrimary,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::InverseOnPrimaryContainer,
+        SystemColorToken::InversePrimaryContainer,
+        4.5,
+        60.0,
+    ),
+    (
+        SystemColorToken::Outline,
+        SystemColorToken::Surface,
+        3.0,
+        45.0,
+    ),
 ];
 
 #[inline]
@@ -40,15 +150,19 @@ fn round_to_decimals(value: f64, decimals: i32) -> f64 {
     ((value * factor) + 0.5).floor() / factor
 }
 
-pub fn audit_scheme_contrast(scheme: &DynamicSchemeColors) -> Result<Vec<ContrastAuditItem>, OkyctError> {
+pub fn audit_scheme_contrast(
+    scheme: &DynamicSchemeColors,
+) -> Result<Vec<ContrastAuditItem>, OkyctError> {
     let mut items = Vec::with_capacity(CONTRAST_AUDIT_PAIRS.len());
     for (fg, bg, min_ratio, min_apca) in CONTRAST_AUDIT_PAIRS {
         let fg_hex = scheme.get(fg);
         let bg_hex = scheme.get(bg);
         let fg_tone = hex_to_okyct(fg_hex)?.t;
         let bg_tone = hex_to_okyct(bg_hex)?.t;
-        let wcag = get_contrast_ratio(ColorToneInput::Tone(fg_tone), ColorToneInput::Tone(bg_tone))?;
-        let apca = get_apca_contrast(ColorToneInput::Tone(fg_tone), ColorToneInput::Tone(bg_tone))?.abs();
+        let wcag =
+            get_contrast_ratio(ColorToneInput::Tone(fg_tone), ColorToneInput::Tone(bg_tone))?;
+        let apca =
+            get_apca_contrast(ColorToneInput::Tone(fg_tone), ColorToneInput::Tone(bg_tone))?.abs();
 
         items.push(ContrastAuditItem {
             fg_role: fg,
@@ -71,7 +185,10 @@ const SEMANTIC_AUDIT_PAIRS: [(SystemColorToken, SystemColorToken); 6] = [
     (SystemColorToken::Warning, SystemColorToken::Success),
     (SystemColorToken::Primary, SystemColorToken::Error),
     (SystemColorToken::Primary, SystemColorToken::Tertiary),
-    (SystemColorToken::ErrorContainer, SystemColorToken::SuccessContainer),
+    (
+        SystemColorToken::ErrorContainer,
+        SystemColorToken::SuccessContainer,
+    ),
 ];
 
 pub fn audit_scheme_cvd(
@@ -104,9 +221,13 @@ pub fn audit_scheme_cvd(
             let proj_a = simulate_cvd(scheme.get(role_a), cvd_type, options.severity)?;
             let proj_b = simulate_cvd(scheme.get(role_b), cvd_type, options.severity)?;
             let delta_e_oklab = round_to_decimals(get_delta_e_oklab(&proj_a, &proj_b)?, 4);
-            let delta_tone = round_to_decimals((hex_to_okyct(&proj_a)?.t - hex_to_okyct(&proj_b)?.t).abs(), 2);
+            let delta_tone = round_to_decimals(
+                (hex_to_okyct(&proj_a)?.t - hex_to_okyct(&proj_b)?.t).abs(),
+                2,
+            );
 
-            let separable = delta_e_oklab >= options.min_delta_e || delta_tone >= options.min_delta_tone;
+            let separable =
+                delta_e_oklab >= options.min_delta_e || delta_tone >= options.min_delta_tone;
             let recommendation = if separable {
                 "OK".to_string()
             } else {
@@ -217,11 +338,14 @@ mod tests {
             ..BuildDynamicSchemeOptions::default()
         };
         let physics = StandardLcdPhysics;
-        let scheme = build_dynamic_scheme_with_physics(&palettes, &options, Some(&physics)).unwrap();
+        let scheme =
+            build_dynamic_scheme_with_physics(&palettes, &options, Some(&physics)).unwrap();
         let items = audit_scheme_contrast(&scheme).unwrap();
-        assert!(items
-            .iter()
-            .all(|item| item.fg_role != SystemColorToken::OutlineVariant));
+        assert!(
+            items
+                .iter()
+                .all(|item| item.fg_role != SystemColorToken::OutlineVariant)
+        );
         let ratio = get_contrast_ratio(
             scheme.get(SystemColorToken::OutlineVariant).into(),
             scheme.get(SystemColorToken::Surface).into(),

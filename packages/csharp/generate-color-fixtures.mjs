@@ -81,7 +81,10 @@ fixtures.push({
 
 for (const seed of ['#0000ff', '#ffd600', '#777', '#09a']) {
   for (const variant of ['tonalSpot', 'vibrant', 'expressive', 'neutral', 'monochrome', 'fidelity']) {
-    const palettes = application.createPalettesFromSource(seed, { variant, gamut: 'display-p3' })
+    const { extras: _extras, ...palettes } = application.createPalettesFromSource(seed, {
+      variant: application.getBuiltInVariant(variant),
+      gamut: 'display-p3',
+    })
     const expected = Object.values(palettes).map(palette => ({
       hue: palette.hue,
       targetChroma: palette.targetChroma,

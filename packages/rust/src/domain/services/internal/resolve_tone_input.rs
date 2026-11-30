@@ -1,6 +1,6 @@
-use crate::domain::models::{ColorToneInput, OkyctError};
 use super::super::tone_y::y_to_tone;
 use super::srgb_lut::{parse_hex_to_rgb24, srgb_byte_to_linear};
+use crate::domain::models::{ColorToneInput, OkyctError};
 
 pub fn resolve_tone_input(input: ColorToneInput<'_>) -> Result<f64, OkyctError> {
     let tone = match input {

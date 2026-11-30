@@ -1,5 +1,5 @@
-use crate::domain::models::{OkyctError, Rgb};
 use super::internal::srgb_lut::{SRGB_BYTE_TO_UNIT_LUT, parse_hex_to_rgb24};
+use crate::domain::models::{OkyctError, Rgb};
 
 pub fn hex_to_rgb(hex: &str) -> Result<Rgb, OkyctError> {
     let rgb24 = parse_hex_to_rgb24(hex)?;

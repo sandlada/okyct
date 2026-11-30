@@ -1,5 +1,5 @@
-use std::collections::HashMap;
 use crate::domain::models::OkyctError;
+use std::collections::HashMap;
 
 pub fn register_token_key(
     registry: &mut HashMap<String, String>,

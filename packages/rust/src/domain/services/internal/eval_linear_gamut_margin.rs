@@ -1,7 +1,7 @@
-use crate::domain::models::{GamutTarget, Rgb};
 use super::solve_oklab_l_for_target_y::{
     DL_A, DL_B, DM_A, DM_B, DS_A, DS_B, YL3, YM3, YS3, solve_oklab_l_for_target_y,
 };
+use crate::domain::models::{GamutTarget, Rgb};
 
 #[derive(Debug, Clone, Copy)]
 pub struct LinearGamutEvaluation {

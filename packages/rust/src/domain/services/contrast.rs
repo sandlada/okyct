@@ -1,8 +1,8 @@
+use super::internal::resolve_tone_input::resolve_tone_input;
+use super::tone_y::{tone_to_y, y_to_tone};
 use crate::domain::models::{
     ColorToneInput, ContrastMetric, ContrastSolution, ContrastSolveOptions, OkyctError,
 };
-use super::internal::resolve_tone_input::resolve_tone_input;
-use super::tone_y::{tone_to_y, y_to_tone};
 
 const APCA_BLK_THRS: f64 = 0.022;
 const APCA_BLK_CLMP: f64 = 1.414;
@@ -120,13 +120,22 @@ pub fn solve_tones_for_apca(
         let txt_y_soft = dark_term.powf(1.0 / 0.57);
         let raw_y = invert_soft_clamp_y(txt_y_soft);
         dark_candidate = (y_to_tone(raw_y)? - APCA_TONE_MARGIN).floor().max(0.0);
-        dark_lc = get_apca_contrast(ColorToneInput::Tone(dark_candidate), ColorToneInput::Tone(bg_tone))?.abs();
+        dark_lc = get_apca_contrast(
+            ColorToneInput::Tone(dark_candidate),
+            ColorToneInput::Tone(bg_tone),
+        )?
+        .abs();
         while dark_candidate > 0.0 && dark_lc < target_lc {
             dark_candidate -= 1.0;
-            dark_lc = get_apca_contrast(ColorToneInput::Tone(dark_candidate), ColorToneInput::Tone(bg_tone))?.abs();
+            dark_lc = get_apca_contrast(
+                ColorToneInput::Tone(dark_candidate),
+                ColorToneInput::Tone(bg_tone),
+            )?
+            .abs();
         }
     } else {
-        dark_lc = get_apca_contrast(ColorToneInput::Tone(0.0), ColorToneInput::Tone(bg_tone))?.abs();
+        dark_lc =
+            get_apca_contrast(ColorToneInput::Tone(0.0), ColorToneInput::Tone(bg_tone))?.abs();
     }
     if dark_lc >= target_lc {
         dark_tone = Some(dark_candidate);
@@ -140,13 +149,22 @@ pub fn solve_tones_for_apca(
         let txt_y_soft = light_term.max(0.0).powf(1.0 / 0.62).min(1.0);
         let raw_y = invert_soft_clamp_y(txt_y_soft);
         light_candidate = (y_to_tone(raw_y)? + APCA_TONE_MARGIN).ceil().min(100.0);
-        light_lc = get_apca_contrast(ColorToneInput::Tone(light_candidate), ColorToneInput::Tone(bg_tone))?.abs();
+        light_lc = get_apca_contrast(
+            ColorToneInput::Tone(light_candidate),
+            ColorToneInput::Tone(bg_tone),
+        )?
+        .abs();
         while light_candidate < 100.0 && light_lc < target_lc {
             light_candidate += 1.0;
-            light_lc = get_apca_contrast(ColorToneInput::Tone(light_candidate), ColorToneInput::Tone(bg_tone))?.abs();
+            light_lc = get_apca_contrast(
+                ColorToneInput::Tone(light_candidate),
+                ColorToneInput::Tone(bg_tone),
+            )?
+            .abs();
         }
     } else {
-        light_lc = get_apca_contrast(ColorToneInput::Tone(100.0), ColorToneInput::Tone(bg_tone))?.abs();
+        light_lc =
+            get_apca_contrast(ColorToneInput::Tone(100.0), ColorToneInput::Tone(bg_tone))?.abs();
     }
     if light_lc >= target_lc {
         light_tone = Some(light_candidate);
@@ -163,14 +181,22 @@ fn solve_wcag_only(bg_tone: f64, target_ratio: f64) -> Result<ContrastSolution, 
 
     let dark_target_y = (bg_y + 0.05) / target_ratio - 0.05;
     let dark_tone = if dark_target_y >= -1e-12 {
-        Some((y_to_tone(dark_target_y.max(0.0))? - QUANTIZATION_TONE_MARGIN).floor().max(0.0))
+        Some(
+            (y_to_tone(dark_target_y.max(0.0))? - QUANTIZATION_TONE_MARGIN)
+                .floor()
+                .max(0.0),
+        )
     } else {
         None
     };
 
     let light_target_y = target_ratio * (bg_y + 0.05) - 0.05;
     let light_tone = if light_target_y <= 1.0 + 1e-12 {
-        Some((y_to_tone(light_target_y.min(1.0))? + QUANTIZATION_TONE_MARGIN).ceil().min(100.0))
+        Some(
+            (y_to_tone(light_target_y.min(1.0))? + QUANTIZATION_TONE_MARGIN)
+                .ceil()
+                .min(100.0),
+        )
     } else {
         None
     };
@@ -207,14 +233,16 @@ pub fn solve_tones_for_contrast(
         ContrastMetric::Both => {
             let wcag = solve_wcag_only(bg_tone, target_ratio)?;
             let apca = solve_tones_for_apca(ColorToneInput::Tone(bg_tone), target_lc)?;
-            let dark_foreground_tone = match (wcag.dark_foreground_tone, apca.dark_foreground_tone) {
+            let dark_foreground_tone = match (wcag.dark_foreground_tone, apca.dark_foreground_tone)
+            {
                 (Some(w), Some(a)) => Some(w.min(a)),
                 _ => None,
             };
-            let light_foreground_tone = match (wcag.light_foreground_tone, apca.light_foreground_tone) {
-                (Some(w), Some(a)) => Some(w.max(a)),
-                _ => None,
-            };
+            let light_foreground_tone =
+                match (wcag.light_foreground_tone, apca.light_foreground_tone) {
+                    (Some(w), Some(a)) => Some(w.max(a)),
+                    _ => None,
+                };
             Ok(ContrastSolution {
                 dark_foreground_tone,
                 light_foreground_tone,

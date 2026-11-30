@@ -1,7 +1,7 @@
-use std::collections::{HashMap, HashSet};
+use super::token_dictionary::{NamingCase, TokenDictionary, split_token_words};
 use crate::domain::models::OkyctError;
 use crate::domain::services::trim_ascii_whitespace;
-use super::token_dictionary::{NamingCase, TokenDictionary, split_token_words};
+use std::collections::{HashMap, HashSet};
 
 fn transform_case(key: &str, target_case: NamingCase) -> String {
     let words = split_token_words(key);
@@ -139,7 +139,10 @@ pub fn nest_tokens(delimiter: &str, dict: &TokenDictionary) -> Result<TokenTreeN
 
     for (key, val) in dict.iter() {
         let stripped = key.strip_prefix("--").unwrap_or(key);
-        let parts: Vec<&str> = stripped.split(delimiter).filter(|p| !p.is_empty()).collect();
+        let parts: Vec<&str> = stripped
+            .split(delimiter)
+            .filter(|p| !p.is_empty())
+            .collect();
         if parts.is_empty() {
             return Err(OkyctError::new(format!(
                 "Invalid token key \"{key}\" for nestTokens: produces no path segments."
@@ -164,11 +167,7 @@ pub fn nest_tokens(delimiter: &str, dict: &TokenDictionary) -> Result<TokenTreeN
         }
         value_slot_sources.insert(value_slot, key.to_string());
 
-        fn insert_path(
-            branch: &mut Vec<(String, TokenTreeNode)>,
-            parts: &[&str],
-            val: &str,
-        ) {
+        fn insert_path(branch: &mut Vec<(String, TokenTreeNode)>, parts: &[&str], val: &str) {
             let part = parts[0];
             let is_last = parts.len() == 1;
             let pos = branch.iter().position(|(k, _)| k == part);
@@ -180,7 +179,10 @@ pub fn nest_tokens(delimiter: &str, dict: &TokenDictionary) -> Result<TokenTreeN
                             if let Some(leaf_entry) = sub.iter_mut().find(|(k, _)| k == LEAF_KEY) {
                                 leaf_entry.1 = TokenTreeNode::Leaf(val.to_string());
                             } else {
-                                sub.push((LEAF_KEY.to_string(), TokenTreeNode::Leaf(val.to_string())));
+                                sub.push((
+                                    LEAF_KEY.to_string(),
+                                    TokenTreeNode::Leaf(val.to_string()),
+                                ));
                             }
                         } else {
                             branch[idx].1 = TokenTreeNode::Leaf(val.to_string());
@@ -296,7 +298,9 @@ pub fn with_alpha(opacity: f64, color_or_var: &str) -> Result<String, OkyctError
             trimmed.to_string()
         };
         let pct = js_round(alpha * 100.0) as i64;
-        return Ok(format!("color-mix(in srgb, {var_expr} {pct}%, transparent)"));
+        return Ok(format!(
+            "color-mix(in srgb, {var_expr} {pct}%, transparent)"
+        ));
     }
 
     if let Some(hex_body) = trimmed.strip_prefix('#') {
@@ -377,7 +381,10 @@ pub struct ContractValidationReport {
     pub total_checked: usize,
 }
 
-pub fn validate_contract(required_keys: &[&str], dict: &TokenDictionary) -> ContractValidationReport {
+pub fn validate_contract(
+    required_keys: &[&str],
+    dict: &TokenDictionary,
+) -> ContractValidationReport {
     let req_set: HashSet<&str> = required_keys.iter().copied().collect();
     let mut dict_keys: Vec<String> = Vec::new();
     let mut dict_set: HashSet<String> = HashSet::new();

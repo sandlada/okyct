@@ -1,3 +1,4 @@
+use super::internal::oled_display_physics_adapter::OLED_DISPLAY_PHYSICS_SINGLETON;
 use crate::application::{build_dynamic_scheme_with_physics, create_palettes_from_source};
 use crate::domain::models::{ContrastMetric, GamutTarget, OkyctError};
 use crate::ports::inbound::{
@@ -5,7 +6,6 @@ use crate::ports::inbound::{
     EmissiveSchemeOptions, PaletteSet, PaletteVariant, StateLayerBlendSpace, StateLayersOption,
     ThemeMode, TonalPalettePort,
 };
-use super::internal::oled_display_physics_adapter::OLED_DISPLAY_PHYSICS_SINGLETON;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct BuildSchemeOptions {
@@ -28,7 +28,7 @@ impl Default for BuildSchemeOptions {
     fn default() -> Self {
         Self {
             mode: ThemeMode::Dark,
-            variant: PaletteVariant::TonalSpot,
+            variant: PaletteVariant::tonal_spot(),
             harmonize_semantics: true,
             contrast_level: 0.0,
             contrast_metric: ContrastMetric::Both,
@@ -75,7 +75,7 @@ pub fn build_dynamic_scheme(
             hk_compensation: options.hk_compensation,
             soft_knee: options.soft_knee,
             max_cache_size: 256,
-            variant: options.variant,
+            variant: options.variant.clone(),
             harmonize_semantics: options.harmonize_semantics,
         },
     )?;

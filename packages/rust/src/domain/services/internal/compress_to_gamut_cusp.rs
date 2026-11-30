@@ -1,8 +1,8 @@
-use std::f64::consts::PI;
-use crate::domain::models::{GamutTarget, Rgb};
 use super::super::tone_y::tone_to_y_unchecked as tone_to_y;
 use super::eval_linear_gamut_margin::eval_linear_gamut_margin;
 use super::find_cusp_for_max_chroma::find_cusp_for_max_chroma;
+use crate::domain::models::{GamutTarget, Rgb};
+use std::f64::consts::PI;
 
 const CUSP_ANCHOR_PULL: f64 = 0.65;
 

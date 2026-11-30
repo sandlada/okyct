@@ -1,15 +1,15 @@
 import React from 'react'
 import {
-  PaletteVariant,
-  EmissivePanelType,
+  type BuiltInVariantName,
+  type EmissivePanelType,
 } from '@sandlada/okyct'
 import { Eye, ShieldAlert, Sun, Moon, Split, Sliders, Monitor, Compass } from 'lucide-react'
 
 export interface ControlsProps {
   seedHex: string
   onSeedHexChange: (hex: string) => void
-  variant: PaletteVariant
-  onVariantChange: (v: PaletteVariant) => void
+  variant: BuiltInVariantName
+  onVariantChange: (v: BuiltInVariantName) => void
   contrastLevel: number
   onContrastLevelChange: (c: number) => void
   panelType: EmissivePanelType
@@ -167,7 +167,7 @@ export const Controls: React.FC<ControlsProps> = ({
           </label>
           <select
             value={variant}
-            onChange={(e) => onVariantChange(e.target.value as PaletteVariant)}
+            onChange={(e) => onVariantChange(e.target.value as BuiltInVariantName)}
             className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-neutral-200 focus:outline-none focus:border-indigo-500 font-mono"
           >
             <option value="tonalSpot">tonalSpot</option>

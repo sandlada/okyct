@@ -1,6 +1,6 @@
-use std::collections::BTreeMap;
-use crate::domain::models::{ContrastMetric, CvdType, Okyct, OkyctError};
 use super::palette_generation::{PaletteSet, TonalPalettePort};
+use crate::domain::models::{ContrastMetric, CvdType, Okyct, OkyctError};
+use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum ThemeMode {
@@ -582,5 +582,8 @@ pub trait SchemeBuildingPort<P: TonalPalettePort> {
         options: &ResolveCustomColorsOptions,
     ) -> Result<Vec<ResolvedCustomColor>, OkyctError>;
 
-    fn audit_scheme_contrast(&self, scheme: &DynamicSchemeColors) -> Result<Vec<ContrastAuditItem>, OkyctError>;
+    fn audit_scheme_contrast(
+        &self,
+        scheme: &DynamicSchemeColors,
+    ) -> Result<Vec<ContrastAuditItem>, OkyctError>;
 }

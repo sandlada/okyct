@@ -1,4 +1,3 @@
-use std::f64::consts::PI;
 use crate::domain::models::{
     ColorConversionOptions, ColorToneInput, ContrastMetric, ContrastSolveOptions, Okyct,
     OkyctError, Rgb,
@@ -11,6 +10,7 @@ use crate::ports::inbound::{
     BlendSpace, ColorLayer, CompositedResult, CssColorMixSpace, LayerStepTrace, StackOptions,
     StackStateInput, StackedContrastReport,
 };
+use std::f64::consts::PI;
 
 #[derive(Debug, Clone, Copy)]
 struct BlendState {
@@ -58,7 +58,10 @@ fn blend_state(
             let t_out = fg_okyct.t * w_fg + bg_okyct.t * w_bg;
 
             Ok(BlendState {
-                rgb: okyct_to_rgb(Okyct::new(h_out, c_out, t_out), ColorConversionOptions::default())?,
+                rgb: okyct_to_rgb(
+                    Okyct::new(h_out, c_out, t_out),
+                    ColorConversionOptions::default(),
+                )?,
                 alpha: a_out,
             })
         }

@@ -1,18 +1,18 @@
 
 import {
   StateLayerStates,
+  type StandardPaletteKey,
   type StateLayerState,
   type StateLayersOption,
   type StatefulSystemColorToken,
   type SystemColorToken,
   type SystemStateLayerToken,
 } from '../../ports/index.ts'
-import type { PaletteSet } from '../palette-set.ts'
 
 export type SchemeRoleKind = 'surface' | 'foreground' | 'accent'
 
 export interface SchemeTokenRoleBinding {
-  palette: keyof PaletteSet
+  palette: StandardPaletteKey
   kind: SchemeRoleKind
 }
 

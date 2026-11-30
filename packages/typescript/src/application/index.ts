@@ -4,11 +4,28 @@
 
 export {
   StandardTones,
-  PaletteVariants,
+  BuiltInVariantNames,
   StandardPaletteKeys,
+  HueRuleModes,
+  ChromaRuleModes,
+  PaletteRoleRuleKinds,
   type StandardTone,
+  type BuiltInVariantName,
   type StandardPaletteKey,
+  type HueRuleMode,
+  type HueRule,
+  type ChromaRuleMode,
+  type ChromaRule,
+  type PaletteRoleRuleKind,
+  type ParametricRoleRule,
+  type HexRoleRule,
+  type PaletteRoleRule,
+  type PaletteRoleRulePatch,
   type PaletteVariant,
+  type DefineVariantInput,
+  type ExtendVariantInput,
+  type ResolvedRoleCoordinate,
+  type ResolvedVariantCoordinates,
   type TonalPaletteOptions,
   type CreatePalettesOptions,
 } from '../ports/index.ts'
@@ -55,6 +72,11 @@ export * from './palette-set.ts'
 export * from './harmonize-hex.ts'
 export * from './is-warm-hue.ts'
 export * from './lookup-scheme-token-role.ts'
+export * from './palette-variants.ts'
+export * from './get-built-in-variant.ts'
+export * from './define-variant.ts'
+export * from './extend-variant.ts'
+export * from './resolve-palette-variant.ts'
 export * from './create-palettes-from-source.ts'
 export * from './build-dynamic-scheme-with-physics.ts'
 export * from './resolve-scheme-state-layers.ts'

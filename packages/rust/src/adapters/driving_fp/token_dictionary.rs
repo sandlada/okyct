@@ -1,9 +1,9 @@
-use std::collections::{HashMap, HashSet};
 use crate::domain::models::OkyctError;
 use crate::domain::services::trim_ascii_whitespace;
 use crate::ports::inbound::{
     DynamicSchemeColors, ResolvedCustomColor, StateLayerState, SystemColorToken,
 };
+use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum NamingCase {
@@ -157,7 +157,10 @@ pub fn to_token_dictionary(
     let mut dict = TokenDictionary::new();
     let mut key_sources: HashMap<String, String> = HashMap::new();
 
-    let mut assign_token = |key: String, value: String, source_label: String| -> Result<(), OkyctError> {
+    let mut assign_token = |key: String,
+                            value: String,
+                            source_label: String|
+     -> Result<(), OkyctError> {
         if let Some(existing) = key_sources.get(&key) {
             return Err(OkyctError::new(format!(
                 "Token key collision in toTokenDictionary: \"{key}\" from {source_label} conflicts with {existing}."
@@ -191,11 +194,7 @@ pub fn to_token_dictionary(
         }
         for (k, v) in sl {
             if !seen.contains(k) {
-                assign_token(
-                    k.clone(),
-                    v.clone(),
-                    format!("system state layer \"{k}\""),
-                )?;
+                assign_token(k.clone(), v.clone(), format!("system state layer \"{k}\""))?;
             }
         }
     }
@@ -204,7 +203,11 @@ pub fn to_token_dictionary(
         let source_label = format!("custom color \"{}\"", custom.name);
         let [base_key, on_key, container_key, on_container_key] = custom_role_keys(&custom.name)?;
         assign_token(base_key.clone(), custom.color.clone(), source_label.clone())?;
-        assign_token(on_key.clone(), custom.on_color.clone(), source_label.clone())?;
+        assign_token(
+            on_key.clone(),
+            custom.on_color.clone(),
+            source_label.clone(),
+        )?;
         assign_token(
             container_key.clone(),
             custom.color_container.clone(),

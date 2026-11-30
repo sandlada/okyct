@@ -1,52 +1,8 @@
-use std::collections::BTreeMap;
 use crate::domain::models::{CssColorFormat, GamutTarget, Okyct, OkyctError};
+use crate::ports::inbound::palette_variant::PaletteVariant;
+use std::collections::BTreeMap;
 
 pub const STANDARD_TONES: [u8; 13] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99, 100];
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub enum PaletteVariant {
-    #[default]
-    TonalSpot,
-    Vibrant,
-    Expressive,
-    Neutral,
-    Monochrome,
-    Fidelity,
-}
-
-impl PaletteVariant {
-    pub const ALL: [Self; 6] = [
-        Self::TonalSpot,
-        Self::Vibrant,
-        Self::Expressive,
-        Self::Neutral,
-        Self::Monochrome,
-        Self::Fidelity,
-    ];
-
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::TonalSpot => "tonalSpot",
-            Self::Vibrant => "vibrant",
-            Self::Expressive => "expressive",
-            Self::Neutral => "neutral",
-            Self::Monochrome => "monochrome",
-            Self::Fidelity => "fidelity",
-        }
-    }
-
-    pub fn parse(value: &str) -> Option<Self> {
-        match value {
-            "tonalSpot" => Some(Self::TonalSpot),
-            "vibrant" => Some(Self::Vibrant),
-            "expressive" => Some(Self::Expressive),
-            "neutral" => Some(Self::Neutral),
-            "monochrome" => Some(Self::Monochrome),
-            "fidelity" => Some(Self::Fidelity),
-            _ => None,
-        }
-    }
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TonalPaletteOptions {
@@ -67,7 +23,7 @@ impl Default for TonalPaletteOptions {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct CreatePalettesOptions {
     pub gamut: GamutTarget,
     pub hk_compensation: bool,
@@ -84,7 +40,7 @@ impl Default for CreatePalettesOptions {
             hk_compensation: false,
             soft_knee: true,
             max_cache_size: 256,
-            variant: PaletteVariant::TonalSpot,
+            variant: PaletteVariant::tonal_spot(),
             harmonize_semantics: true,
         }
     }
@@ -152,6 +108,7 @@ pub struct PaletteSet<P> {
     pub warning: P,
     pub success: P,
     pub info: P,
+    pub extras: BTreeMap<String, P>,
 }
 
 impl<P> PaletteSet<P> {
@@ -166,6 +123,21 @@ impl<P> PaletteSet<P> {
             StandardPaletteKey::Warning => &self.warning,
             StandardPaletteKey::Success => &self.success,
             StandardPaletteKey::Info => &self.info,
+        }
+    }
+
+    pub fn get_role(&self, name: &str) -> Option<&P> {
+        match name {
+            "primary" => Some(&self.primary),
+            "secondary" => Some(&self.secondary),
+            "tertiary" => Some(&self.tertiary),
+            "neutral" => Some(&self.neutral),
+            "neutralVariant" => Some(&self.neutral_variant),
+            "error" => Some(&self.error),
+            "warning" => Some(&self.warning),
+            "success" => Some(&self.success),
+            "info" => Some(&self.info),
+            _ => self.extras.get(name),
         }
     }
 }

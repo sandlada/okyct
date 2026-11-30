@@ -31,10 +31,11 @@ public static class ThemeFactory
             throw new ArgumentOutOfRangeException(nameof(options),
                 $"Invalid contrastLevel: {options.ContrastLevel.ToString(CultureInfo.InvariantCulture)}. Expected a finite number in [-1.0, 1.0].");
 
+        var resolvedVariant = options.Variant ?? PaletteVariant.TonalSpot;
         var contrast = options.ContrastLevel;
         var emissive = options.Emissive ?? new EmissiveSchemeOptions();
         var palettes = Palettes.CreatePalettesFromSource(options.SourceHex,
-            new CreatePalettesOptions(options.Variant, options.HarmonizeSemantics, options.Gamut,
+            new CreatePalettesOptions(resolvedVariant, options.HarmonizeSemantics, options.Gamut,
                 options.HkCompensation, options.SoftKnee));
 
         DynamicSchemeColors Scheme(ThemeMode mode) => BuildDynamicScheme(palettes,
@@ -45,7 +46,7 @@ public static class ThemeFactory
             options.SourceHex, new ResolveCustomColorsOptions(mode, contrast, options.ContrastMetric,
                 options.StateLayers, options.StateLayersBlendSpace, options.StateLayersContrastGuard));
 
-        return new OkyctTheme(options.SourceHex, source, options.Variant, contrast, options.ContrastMetric, emissive,
+        return new OkyctTheme(options.SourceHex, source, resolvedVariant, contrast, options.ContrastMetric, emissive,
             palettes, Scheme(ThemeMode.Light), Scheme(ThemeMode.Dark), Resolve(ThemeMode.Light), Resolve(ThemeMode.Dark));
     }
 

@@ -104,6 +104,11 @@ export function exportCssVariables(
         list.push(`${indent}--md-ref-palette-${kebabCase(key)}-${t}: ${palettes[key].toneCss(t, colorFormat)};`)
       }
     }
+    for (const [extraKey, palette] of Object.entries(palettes.extras)) {
+      for (const t of StandardTones) {
+        list.push(`${indent}--md-ref-palette-${kebabCase(extraKey)}-${t}: ${palette.toneCss(t, colorFormat)};`)
+      }
+    }
     return list.join('\n')
   }
 

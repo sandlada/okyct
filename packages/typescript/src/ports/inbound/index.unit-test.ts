@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  PaletteVariants,
+  BuiltInVariantNames,
   StandardPaletteKeys,
   StandardTones,
   StateLayerStates,
@@ -11,7 +11,7 @@ import {
 
 test('ports/inbound barrel re-exports palette, scheme, and layer-stacking contracts', () => {
   assert.equal(StandardTones.length, 13)
-  assert.ok(PaletteVariants.includes('vibrant'))
+  assert.ok(BuiltInVariantNames.includes('vibrant'))
   assert.ok(StandardPaletteKeys.includes('primary'))
   assert.deepEqual(ThemeModes, ['light', 'dark'])
   assert.deepEqual(StateLayerStates, ['hovered', 'focused', 'pressed', 'dragged'])

@@ -1,6 +1,6 @@
-use std::f64::consts::PI;
 use crate::domain::models::{ColorConversionOptions, Okyct, OkyctError};
 use crate::domain::services::{hex_to_okyct, okyct_to_hex, shortest_hue_delta};
+use std::f64::consts::PI;
 
 const BLUE_HAZARD_CENTER_HUE: f64 = 265.0;
 const BLUE_HAZARD_HALF_WINDOW_DEG: f64 = 42.0;

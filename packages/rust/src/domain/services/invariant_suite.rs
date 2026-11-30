@@ -1,16 +1,16 @@
-use crate::domain::models::{
-    ColorConversionOptions, ColorToneInput, ContrastMetric, ContrastSolveOptions, GamutMappingMode,
-    InvariantTestResult, Okyct, Rgb,
-};
 use super::contrast::{
     get_apca_contrast, get_contrast_ratio, solve_tones_for_apca, solve_tones_for_contrast,
 };
 use super::gamut::find_max_chroma_for_tone;
 use super::hex_rgb::shortest_hue_delta;
-use super::internal::xyz::{linear_rgb_to_xyz, xyz_to_oklab, Oklab};
+use super::internal::xyz::{Oklab, linear_rgb_to_xyz, xyz_to_oklab};
 use super::okyct_conv::{hex_to_okyct, okyct_to_hex, okyct_to_rgb, rgb_to_okyct};
 use super::srgb_to_linear::srgb_to_linear;
 use super::tone_y::{tone_to_y, y_to_tone};
+use crate::domain::models::{
+    ColorConversionOptions, ColorToneInput, ContrastMetric, ContrastSolveOptions, GamutMappingMode,
+    InvariantTestResult, Okyct, Rgb,
+};
 
 fn srgb_to_oklab(rgb: Rgb) -> Oklab {
     let rl = srgb_to_linear(rgb.r).unwrap_or(0.0);
@@ -20,7 +20,8 @@ fn srgb_to_oklab(rgb: Rgb) -> Oklab {
 }
 
 const HEX_ROUND_TRIP_SEEDS: [&str; 5] = ["#2563EB", "#0000FF", "#FF0000", "#FFD600", "#FF00FF"];
-const HEX_ROUND_TRIP_TONES: [f64; 10] = [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 95.0];
+const HEX_ROUND_TRIP_TONES: [f64; 10] =
+    [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 95.0];
 const HEX_HUE_DRIFT_CAP_DEG: f64 = 0.5;
 const HEX_TONE_DELTA_CAP: f64 = 0.35;
 const HEX_MIN_CHROMA_FOR_HUE: f64 = 0.01;
@@ -42,7 +43,8 @@ fn tonal_stop_hex(source_hue: f64, target_chroma: f64, tone: f64) -> String {
         1.0
     };
     let effective_chroma = target_chroma * dark_roll * light_roll;
-    let max_gamut_chroma = find_max_chroma_for_tone(source_hue, tone, Default::default()).unwrap_or(0.0);
+    let max_gamut_chroma =
+        find_max_chroma_for_tone(source_hue, tone, Default::default()).unwrap_or(0.0);
     let final_chroma = effective_chroma.min(max_gamut_chroma);
     okyct_to_hex(
         Okyct::new(source_hue, final_chroma, tone),
@@ -106,13 +108,22 @@ pub fn run_colorimetric_invariant_suite() -> Vec<InvariantTestResult> {
     for h_step in 0..24 {
         let h = (h_step * 15) as f64;
         for &t in &[20.0, 40.0, 60.0, 80.0] {
-            for &gamut_mapping in &[GamutMappingMode::PreserveTone, GamutMappingMode::CuspCompress] {
+            for &gamut_mapping in &[
+                GamutMappingMode::PreserveTone,
+                GamutMappingMode::CuspCompress,
+            ] {
                 let rgb = okyct_to_rgb(
                     Okyct::new(h, 0.38, t),
                     ColorConversionOptions::new(Default::default(), gamut_mapping),
                 )
                 .unwrap();
-                if rgb.r < 0.0 || rgb.r > 1.0 || rgb.g < 0.0 || rgb.g > 1.0 || rgb.b < 0.0 || rgb.b > 1.0 {
+                if rgb.r < 0.0
+                    || rgb.r > 1.0
+                    || rgb.g < 0.0
+                    || rgb.g > 1.0
+                    || rgb.b < 0.0
+                    || rgb.b > 1.0
+                {
                     gamut_overflow_count += 1;
                 }
                 let back_okyct = rgb_to_okyct(rgb).unwrap();
@@ -171,7 +182,8 @@ pub fn run_colorimetric_invariant_suite() -> Vec<InvariantTestResult> {
         )
         .unwrap();
         if let Some(dark) = wcag_solved.dark_foreground_tone {
-            let ratio = get_contrast_ratio(ColorToneInput::Tone(bg_t), ColorToneInput::Tone(dark)).unwrap();
+            let ratio =
+                get_contrast_ratio(ColorToneInput::Tone(bg_t), ColorToneInput::Tone(dark)).unwrap();
             let lc = get_apca_contrast(ColorToneInput::Tone(dark), ColorToneInput::Tone(bg_t))
                 .unwrap()
                 .abs();
@@ -181,7 +193,8 @@ pub fn run_colorimetric_invariant_suite() -> Vec<InvariantTestResult> {
             contrast_samples += 1;
         }
         if let Some(light) = wcag_solved.light_foreground_tone {
-            let ratio = get_contrast_ratio(ColorToneInput::Tone(bg_t), ColorToneInput::Tone(light)).unwrap();
+            let ratio = get_contrast_ratio(ColorToneInput::Tone(bg_t), ColorToneInput::Tone(light))
+                .unwrap();
             let lc = get_apca_contrast(ColorToneInput::Tone(light), ColorToneInput::Tone(bg_t))
                 .unwrap()
                 .abs();

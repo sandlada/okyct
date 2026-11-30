@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import * as root from './index.ts'
 import {
   EmissivePanelTypes,
+  PaletteVariants,
   StandardTones,
   TonalPalette,
   buildDynamicScheme,
@@ -25,7 +26,7 @@ test('root index barrel exports core APIs and constants', () => {
   const okyct = hexToOkyct('#2563EB')
   assert.match(okyctToHex(okyct), /^#[0-9a-f]{6}$/i)
 
-  const scheme = buildDynamicScheme('#2563EB', { variant: 'tonalSpot', mode: 'light' })
+  const scheme = buildDynamicScheme('#2563EB', { variant: PaletteVariants.TonalSpot, mode: 'light' })
   assert.ok(scheme.primary)
 
   const theme = createTheme('#2563EB')

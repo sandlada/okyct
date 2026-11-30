@@ -1,7 +1,3 @@
-use std::f64::consts::PI;
-use crate::domain::models::{
-    ColorConversionOptions, GamutMappingMode, GamutTarget, Okyct, OkyctError, Rgb,
-};
 use super::gamut::find_max_chroma_for_tone;
 use super::internal::compress_to_gamut_cusp::compress_to_gamut_cusp;
 use super::internal::eval_linear_gamut_margin::eval_linear_gamut_margin;
@@ -11,6 +7,10 @@ use super::internal::srgb_lut::{parse_hex_to_rgb24, srgb_byte_to_linear};
 use super::internal::xyz::{linear_rgb_to_xyz, xyz_to_oklab};
 use super::srgb_to_linear::{linear_to_srgb, srgb_to_linear};
 use super::tone_y::{tone_to_y, y_to_tone};
+use crate::domain::models::{
+    ColorConversionOptions, GamutMappingMode, GamutTarget, Okyct, OkyctError, Rgb,
+};
+use std::f64::consts::PI;
 
 const RAD_TO_DEG: f64 = 180.0 / PI;
 const GAMUT_TOLERANCE: f64 = 1e-5;
@@ -99,7 +99,8 @@ fn clamp_unit_rgb(linear: Rgb) -> Rgb {
 
 pub fn okyct_to_rgb(okyct: Okyct, options: ColorConversionOptions) -> Result<Rgb, OkyctError> {
     let Okyct { h, c, t } = okyct;
-    if !h.is_finite() || !c.is_finite() || !t.is_finite() || c < 0.0 || !(0.0..=100.0).contains(&t) {
+    if !h.is_finite() || !c.is_finite() || !t.is_finite() || c < 0.0 || !(0.0..=100.0).contains(&t)
+    {
         return Err(OkyctError::new(format!(
             "Invalid OKYCT coordinates: h={h}, c={c}, t={t}. Expected finite h, c >= 0, and t in [0, 100]."
         )));
@@ -128,7 +129,12 @@ pub fn okyct_to_rgb(okyct: Okyct, options: ColorConversionOptions) -> Result<Rgb
     }
 
     if options.gamut_mapping == GamutMappingMode::CuspCompress {
-        return Ok(clamp_unit_rgb(compress_to_gamut_cusp(h, c, t, options.gamut)));
+        return Ok(clamp_unit_rgb(compress_to_gamut_cusp(
+            h,
+            c,
+            t,
+            options.gamut,
+        )));
     }
 
     let max_c = find_max_chroma_for_tone(h, t, options.gamut)?;
@@ -188,7 +194,8 @@ pub fn okyct_to_display_p3_css(
 
 pub fn okyct_to_oklch_css(okyct: Okyct) -> Result<String, OkyctError> {
     let Okyct { h, c, t } = okyct;
-    if !h.is_finite() || !c.is_finite() || !t.is_finite() || c < 0.0 || !(0.0..=100.0).contains(&t) {
+    if !h.is_finite() || !c.is_finite() || !t.is_finite() || c < 0.0 || !(0.0..=100.0).contains(&t)
+    {
         return Err(OkyctError::new(format!(
             "Invalid OKYCT coordinates: h={h}, c={c}, t={t}. Expected finite h, c >= 0, and t in [0, 100]."
         )));

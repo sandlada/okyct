@@ -144,7 +144,7 @@ public sealed class ColorScienceParityTests
                 item.SamplesChecked,
                 item.Details
             }).ToArray(),
-            "palettes" => PaletteFixture(Text(0), Enum.Parse<PaletteVariant>(Text(1), true)),
+            "palettes" => PaletteFixture(Text(0), PaletteVariant.FromName(Text(1))),
             "stack" => LayerStacking.StackLayers(new StackOptions(
                 arguments[1].Deserialize<BlendSpace>(JsonOptions)))(arguments[0].Deserialize<ColorLayer[]>(JsonOptions)!)("#128"),
             "cssMix" => LayerStacking.StackToCssColorMix()(arguments[0].Deserialize<ColorLayer[]>(JsonOptions)!)("var(--surface)"),

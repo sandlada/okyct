@@ -52,7 +52,11 @@ fn hexagonal_architecture_boundaries_are_respected() {
         for line in content.lines() {
             let trimmed = line.trim();
             if let Some(rest) = trimmed.strip_prefix("use crate::") {
-                let target = rest.split([';', '{', ' ']).next().unwrap_or("").trim_end_matches("::");
+                let target = rest
+                    .split([';', '{', ' '])
+                    .next()
+                    .unwrap_or("")
+                    .trim_end_matches("::");
                 references.push(ArchitectureReference {
                     file: file.display().to_string(),
                     module_path: mod_path.clone(),

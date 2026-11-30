@@ -162,9 +162,7 @@ impl<'a> Parser<'a> {
                             if self.bytes.get(self.pos..self.pos + 2) == Some(b"\\u") {
                                 self.pos += 2;
                                 let hex2 = std::str::from_utf8(
-                                    self.bytes
-                                        .get(self.pos..self.pos + 4)
-                                        .ok_or("Short \\u2")?,
+                                    self.bytes.get(self.pos..self.pos + 4).ok_or("Short \\u2")?,
                                 )
                                 .map_err(|_| "Bad UTF-8")?;
                                 self.pos += 4;

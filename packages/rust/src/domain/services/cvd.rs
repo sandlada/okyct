@@ -1,7 +1,7 @@
-use crate::domain::models::{CvdType, OkyctError, Rgb};
 use super::hex_rgb::rgb_to_hex;
 use super::internal::srgb_lut::{parse_hex_to_rgb24, srgb_byte_to_linear};
 use super::srgb_to_linear::linear_to_srgb;
+use crate::domain::models::{CvdType, OkyctError, Rgb};
 
 const PROTAN_MATRIX: [[f64; 3]; 3] = [
     [0.152286, 1.052583, -0.204868],

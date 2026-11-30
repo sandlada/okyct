@@ -1,7 +1,7 @@
-use std::f64::consts::PI;
-use crate::domain::models::{OkyctError, Rgb};
 use super::internal::srgb_lut::{parse_hex_to_rgb24, srgb_byte_to_linear};
 use super::internal::xyz::{Cielab, Oklab, linear_rgb_to_xyz, xyz_to_cielab, xyz_to_oklab};
+use crate::domain::models::{OkyctError, Rgb};
+use std::f64::consts::PI;
 
 const DEG_TO_RAD: f64 = PI / 180.0;
 const RAD_TO_DEG: f64 = 180.0 / PI;
@@ -108,8 +108,7 @@ pub fn get_delta_e_2000(hex_a: &str, hex_b: &str) -> Result<f64, OkyctError> {
         }
     }
 
-    let t = 1.0
-        - 0.17 * ((h_bar_prime - 30.0) * DEG_TO_RAD).cos()
+    let t = 1.0 - 0.17 * ((h_bar_prime - 30.0) * DEG_TO_RAD).cos()
         + 0.24 * (2.0 * h_bar_prime * DEG_TO_RAD).cos()
         + 0.32 * ((3.0 * h_bar_prime + 6.0) * DEG_TO_RAD).cos()
         - 0.20 * ((4.0 * h_bar_prime - 63.0) * DEG_TO_RAD).cos();

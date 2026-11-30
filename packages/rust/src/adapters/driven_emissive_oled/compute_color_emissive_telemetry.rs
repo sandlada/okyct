@@ -34,9 +34,21 @@ pub fn compute_color_emissive_telemetry(hex: &str) -> Result<ColorEmissiveTeleme
     };
 
     let gamma_drive = 1.08;
-    let r_drive = if r_lin == 0.0 { 0.0 } else { r_lin.powf(gamma_drive) };
-    let g_drive = if g_lin == 0.0 { 0.0 } else { g_lin.powf(gamma_drive) };
-    let b_drive = if b_lin == 0.0 { 0.0 } else { b_lin.powf(gamma_drive) };
+    let r_drive = if r_lin == 0.0 {
+        0.0
+    } else {
+        r_lin.powf(gamma_drive)
+    };
+    let g_drive = if g_lin == 0.0 {
+        0.0
+    } else {
+        g_lin.powf(gamma_drive)
+    };
+    let b_drive = if b_lin == 0.0 {
+        0.0
+    } else {
+        b_lin.powf(gamma_drive)
+    };
 
     let r_mw = (r_drive * WEIGHT_R / WEIGHT_SUM) * FULL_WHITE_OLED_MW;
     let g_mw = (g_drive * WEIGHT_G / WEIGHT_SUM) * FULL_WHITE_OLED_MW;

@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { scanSourceModules } from '../scripts/verify-architecture.ts'
 import {
+  PaletteVariants,
   TonalPalette,
   analyzeEmissiveSchemeMetrics,
   auditSchemeContrast,
@@ -48,7 +49,7 @@ test('hexagonal architecture boundaries verify cleanly against real src/ import 
   assert.equal(result.passed, true, result.violations.map((v) => v.message).join('\n'))
   assert.ok(result.filesScanned > 80, `expected > 80 source files scanned, got ${result.filesScanned}`)
   assert.equal(result.modelsCount, 12)
-  assert.equal(result.inboundPortsCount, 3)
+  assert.equal(result.inboundPortsCount, 4)
   assert.equal(result.outboundPortsCount, 3)
 })
 
@@ -176,7 +177,7 @@ test('registered contrast pairs all meet their WCAG 2.1 and APCA thresholds acro
 test('createTheme and resolveCustomColors enforce WCAG + APCA contrast cleanly', () => {
   const theme = createTheme({
     sourceHex: '#FFD600',
-    variant: 'vibrant',
+    variant: PaletteVariants.Vibrant,
     contrastLevel: 0.5,
     emissive: { profile: 'micro-oled-xr', burnInGuard: true, antiFringing: true },
     customColors: [{ name: 'brandAccent', sourceHex: '#3B82F6' }],
@@ -512,8 +513,8 @@ test('ADR-001/002/003/005/006: oklch CSS, ABL guard, WOLED, linear CVD, ambient 
 })
 
 test('wide-gamut display-p3 theme preserves luminance contrast while expanding chroma and CSS Color 4 exports', () => {
-  const srgbTheme = createTheme({ sourceHex: '#00E676', variant: 'vibrant', gamut: 'srgb', softKnee: false })
-  const p3Theme = createTheme({ sourceHex: '#00E676', variant: 'vibrant', gamut: 'display-p3', softKnee: false })
+  const srgbTheme = createTheme({ sourceHex: '#00E676', variant: PaletteVariants.Vibrant, gamut: 'srgb', softKnee: false })
+  const p3Theme = createTheme({ sourceHex: '#00E676', variant: PaletteVariants.Vibrant, gamut: 'display-p3', softKnee: false })
 
   assert.equal(p3Theme.palettes.primary.gamut, 'display-p3')
   assert.ok(

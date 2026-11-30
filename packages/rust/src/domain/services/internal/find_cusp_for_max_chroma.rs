@@ -1,7 +1,7 @@
-use std::f64::consts::PI;
-use crate::domain::models::{GamutCusp, GamutTarget, Rgb};
 use super::super::tone_y::y_to_tone_unchecked as y_to_tone;
 use super::xyz::{linear_p3_to_xyz, linear_rgb_to_xyz, xyz_to_oklab};
+use crate::domain::models::{GamutCusp, GamutTarget, Rgb};
+use std::f64::consts::PI;
 
 #[derive(Debug, Clone, Copy)]
 struct VertexCusp {

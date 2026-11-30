@@ -1,12 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { auditSchemeContrast } from '../../application/index.ts'
+import { PaletteVariants } from '../../application/index.ts'
 import { analyzeEmissiveSchemeMetrics } from './analyze-emissive-scheme-metrics.ts'
 import { buildDynamicScheme } from './build-dynamic-scheme.ts'
 
 test('analyzeEmissiveSchemeMetrics computes power and burn-in metrics for a scheme', () => {
   const scheme = buildDynamicScheme('#2563EB', {
-    variant: 'tonalSpot',
+    variant: PaletteVariants.TonalSpot,
     mode: 'dark',
     emissive: { profile: 'amoled-anti-smear' },
   })

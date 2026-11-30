@@ -3,7 +3,8 @@ use okyct::{
     CreatePalettesOptions, CreateThemeOptions, CssColorFormat, CustomColorInput, GamutMappingMode,
     GamutTarget, ResolveCustomColorsOptions, SystemColorToken, TonalPalette, TonalPaletteOptions,
     build_dynamic_scheme, build_dynamic_scheme_with_physics, create_palettes_from_source,
-    create_theme, hex_to_okyct, okyct_to_hex, resolve_custom_colors, run_colorimetric_invariant_suite,
+    create_theme, hex_to_okyct, okyct_to_hex, resolve_custom_colors,
+    run_colorimetric_invariant_suite,
 };
 
 #[test]
@@ -62,11 +63,19 @@ fn display_p3_rejects_okyct_to_hex() {
 fn create_theme_supports_simple_seed_and_audits() {
     let theme = create_theme(&CreateThemeOptions::new("#2563eb")).unwrap();
     for item in theme.audit_contrast(okyct::ThemeMode::Dark).unwrap() {
-        assert!(item.wcag_pass_aa, "Dark contrast failed for {:?}", item.fg_role);
+        assert!(
+            item.wcag_pass_aa,
+            "Dark contrast failed for {:?}",
+            item.fg_role
+        );
         assert!(item.apca_pass, "Dark APCA failed for {:?}", item.fg_role);
     }
     for item in theme.audit_contrast(okyct::ThemeMode::Light).unwrap() {
-        assert!(item.wcag_pass_aa, "Light contrast failed for {:?}", item.fg_role);
+        assert!(
+            item.wcag_pass_aa,
+            "Light contrast failed for {:?}",
+            item.fg_role
+        );
         assert!(item.apca_pass, "Light APCA failed for {:?}", item.fg_role);
     }
 }
@@ -101,7 +110,8 @@ fn contrast_level_outside_range_throws_and_bright_surround_still_caps() {
     .unwrap_err();
     assert!(custom_error.message().contains("Invalid contrastLevel: -2"));
 
-    let palettes = create_palettes_from_source("#2563eb", CreatePalettesOptions::default()).unwrap();
+    let palettes =
+        create_palettes_from_source("#2563eb", CreatePalettesOptions::default()).unwrap();
     let mut missing_port = BuildDynamicSchemeOptions::default();
     missing_port.contrast_level = 0.0;
     let port_error = build_dynamic_scheme_with_physics(&palettes, &missing_port, None).unwrap_err();

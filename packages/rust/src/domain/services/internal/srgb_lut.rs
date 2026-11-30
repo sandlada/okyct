@@ -1,5 +1,5 @@
-use crate::domain::models::OkyctError;
 use super::super::trim_ascii_whitespace::trim_ascii_whitespace;
+use crate::domain::models::OkyctError;
 
 pub const fn build_srgb_byte_to_unit_lut() -> [f64; 256] {
     let mut lut = [0.0; 256];

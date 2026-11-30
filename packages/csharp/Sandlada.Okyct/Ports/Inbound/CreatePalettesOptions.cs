@@ -3,7 +3,7 @@ using Sandlada.Okyct.Domain.Models;
 namespace Sandlada.Okyct.Ports.Inbound;
 
 public sealed record CreatePalettesOptions(
-    PaletteVariant Variant = PaletteVariant.TonalSpot,
+    PaletteVariant? Variant = null,
     bool HarmonizeSemantics = true,
     GamutTarget Gamut = GamutTarget.Srgb,
     bool HkCompensation = false,

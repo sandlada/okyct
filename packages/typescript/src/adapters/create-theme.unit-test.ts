@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { PaletteVariants } from '../application/index.ts'
 import { createTheme } from './create-theme.ts'
 
 test('createTheme builds complete light and dark schemes with palettes and customColors', () => {
   const theme = createTheme({
     sourceHex: '#2563EB',
-    variant: 'tonalSpot',
+    variant: PaletteVariants.TonalSpot,
     customColors: [{ name: 'brand', sourceHex: '#10B981' }],
   })
   assert.equal(theme.sourceHex, '#2563EB')

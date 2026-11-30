@@ -1,3 +1,8 @@
+use super::driven_emissive_oled::{
+    BuildSchemeOptions, analyze_emissive_scheme_metrics, build_dynamic_scheme_from_palettes,
+};
+use super::driven_exporters::{ExportThemeInput, ExportThemeOptions, export_theme};
+use super::driving_fp::{TokenDictionary, to_token_dictionary};
 use crate::application::{
     TonalPalette, audit_scheme_contrast, create_palettes_from_source, resolve_custom_colors,
 };
@@ -10,11 +15,6 @@ use crate::ports::inbound::{
     ThemeMode,
 };
 use crate::ports::outbound::SchemeEmissiveReport;
-use super::driven_emissive_oled::{
-    BuildSchemeOptions, analyze_emissive_scheme_metrics, build_dynamic_scheme_from_palettes,
-};
-use super::driven_exporters::{ExportThemeInput, ExportThemeOptions, export_theme};
-use super::driving_fp::{TokenDictionary, to_token_dictionary};
 
 #[derive(Debug, Clone)]
 pub struct CreateThemeOptions {
@@ -38,7 +38,7 @@ impl CreateThemeOptions {
     pub fn new(source_hex: impl Into<String>) -> Self {
         Self {
             source_hex: source_hex.into(),
-            variant: PaletteVariant::TonalSpot,
+            variant: PaletteVariant::tonal_spot(),
             harmonize_semantics: true,
             contrast_level: 0.0,
             contrast_metric: ContrastMetric::Both,
@@ -143,7 +143,7 @@ pub fn create_theme(options: &CreateThemeOptions) -> Result<OkyctTheme, OkyctErr
             hk_compensation: options.hk_compensation,
             soft_knee: options.soft_knee,
             max_cache_size: 256,
-            variant: options.variant,
+            variant: options.variant.clone(),
             harmonize_semantics: options.harmonize_semantics,
         },
     )?;
@@ -152,7 +152,7 @@ pub fn create_theme(options: &CreateThemeOptions) -> Result<OkyctTheme, OkyctErr
         &palettes,
         &BuildSchemeOptions {
             mode: ThemeMode::Light,
-            variant: options.variant,
+            variant: options.variant.clone(),
             harmonize_semantics: options.harmonize_semantics,
             contrast_level,
             contrast_metric: options.contrast_metric,
@@ -171,7 +171,7 @@ pub fn create_theme(options: &CreateThemeOptions) -> Result<OkyctTheme, OkyctErr
         &palettes,
         &BuildSchemeOptions {
             mode: ThemeMode::Dark,
-            variant: options.variant,
+            variant: options.variant.clone(),
             harmonize_semantics: options.harmonize_semantics,
             contrast_level,
             contrast_metric: options.contrast_metric,
@@ -223,7 +223,7 @@ pub fn create_theme(options: &CreateThemeOptions) -> Result<OkyctTheme, OkyctErr
     Ok(OkyctTheme {
         source_hex: options.source_hex.clone(),
         source_okyct,
-        variant: options.variant,
+        variant: options.variant.clone(),
         contrast_level,
         contrast_metric: options.contrast_metric,
         emissive: options.emissive,

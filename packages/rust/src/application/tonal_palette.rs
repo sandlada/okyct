@@ -6,8 +6,8 @@ use crate::domain::models::{
     ColorConversionOptions, CssColorFormat, GamutTarget, Okyct, OkyctError,
 };
 use crate::domain::services::{
-    find_gamut_cusp, find_max_chroma_for_tone, hex_to_okyct, okyct_to_display_p3_css,
-    okyct_to_hex, okyct_to_oklch_css,
+    find_gamut_cusp, find_max_chroma_for_tone, hex_to_okyct, okyct_to_display_p3_css, okyct_to_hex,
+    okyct_to_oklch_css,
 };
 use crate::ports::inbound::{STANDARD_TONES, TonalPaletteOptions, TonalPalettePort};
 
@@ -189,7 +189,11 @@ impl TonalPalette {
         Self::new(okyct.h, resolved_chroma, options)
     }
 
-    pub fn tone_okyct(&self, tone_value: f64, gamut: Option<GamutTarget>) -> Result<Okyct, OkyctError> {
+    pub fn tone_okyct(
+        &self,
+        tone_value: f64,
+        gamut: Option<GamutTarget>,
+    ) -> Result<Okyct, OkyctError> {
         if !tone_value.is_finite() {
             return Err(OkyctError::new(format!(
                 "Invalid tone value: {tone_value}. Expected a finite number in [0, 100]."
@@ -228,7 +232,8 @@ impl TonalPalette {
             let mut effective_chroma = self.target_chroma * dark_roll * light_roll;
 
             if effective_tone < 45.0 && effective_chroma > 0.02 {
-                let dist = ((self.hue - WARM_YELLOW_CENTER_HUE + 540.0).rem_euclid(360.0) - 180.0).abs();
+                let dist =
+                    ((self.hue - WARM_YELLOW_CENTER_HUE + 540.0).rem_euclid(360.0) - 180.0).abs();
                 if dist < WARM_YELLOW_HALF_WINDOW {
                     let hue_weight = 0.5 + 0.5 * ((dist / WARM_YELLOW_HALF_WINDOW) * PI).cos();
                     let dark_factor = smoothstep(45.0, 10.0, effective_tone);

@@ -5,6 +5,7 @@
 
 import {
   createPalettesFromSource,
+  PaletteVariants,
   StandardTones,
   type StandardTone,
 } from '../../color/palettes.ts'
@@ -95,7 +96,7 @@ export function buildSpectrumRing(seedHex: string): readonly string[] {
 
 export function buildLandingPalette(seedHex: string): LandingPalette {
   const palettes = createPalettesFromSource(seedHex, {
-    variant: 'tonalSpot',
+    variant: PaletteVariants.TonalSpot,
     harmonizeSemantics: true,
   })
 

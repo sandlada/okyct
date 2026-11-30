@@ -1,5 +1,6 @@
 import { hexToOkyct, type ContrastMetric, type GamutTarget, type OKYCT } from '../domain/index.ts'
 import {
+  PaletteVariants,
   ThemeModes,
   auditSchemeContrast,
   createPalettesFromSource,
@@ -101,7 +102,7 @@ export function createTheme(sourceOrOptions: string | CreateThemeOptions): Okyct
 
   const sourceHex = opts.sourceHex
   const sourceOkyct = hexToOkyct(sourceHex)
-  const variant: PaletteVariant = opts.variant ?? 'tonalSpot'
+  const variant: PaletteVariant = opts.variant ?? PaletteVariants.TonalSpot
   if (opts.harmonizeSemantics !== undefined && typeof opts.harmonizeSemantics !== 'boolean') {
     throw new Error('Invalid harmonizeSemantics option: expected a boolean.')
   }

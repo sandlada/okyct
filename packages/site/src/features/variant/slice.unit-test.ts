@@ -1,34 +1,51 @@
-import test from 'node:test'
 import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { PaletteVariants } from '../../color/palettes.ts'
 import {
-  loadVariantPreset,
-  resetAllRoleOffsets,
-  setCustomVariantEnabled,
-  updateRoleOffset,
-  variantReducer,
-} from './slice.ts'
+  renameVariant,
+  setVariant,
+  studioReducer,
+  updateVariantRole,
+  upsertExtraRole,
+  removeExtraRole,
+} from '../studio/slice.ts'
 
-test('variantSlice handles preset loading, role offset clamping, and studio toggle', () => {
-  let state = variantReducer(undefined, { type: '@@INIT' })
-  assert.equal(state.enabled, false)
-  assert.equal(state.basePreset, 'tonalSpot')
-  assert.equal(state.roles.secondary.hueOffset, 15)
+test('studioReducer manages PaletteVariant lifecycle directly', () => {
+  let state = studioReducer(undefined, { type: '@@INIT' })
+  assert.equal(state.variant.id, PaletteVariants.TonalSpot.id)
 
-  state = variantReducer(state, updateRoleOffset({ role: 'secondary', patch: { hueOffset: 240 } }))
-  assert.equal(state.enabled, true)
-  assert.equal(state.roles.secondary.hueOffset, 180)
+  state = studioReducer(state, setVariant(PaletteVariants.Vibrant))
+  assert.equal(state.variant.id, 'vibrant')
 
-  state = variantReducer(state, loadVariantPreset({ variant: 'expressive' }))
-  assert.equal(state.basePreset, 'expressive')
-  assert.equal(state.roles.secondary.hueOffset, 90)
-  assert.equal(state.roles.tertiary.hueOffset, 180)
+  state = studioReducer(state, renameVariant({ name: 'My Vibrant' }))
+  assert.equal(state.variant.name, 'My Vibrant')
 
-  state = variantReducer(state, updateRoleOffset({ role: 'tertiary', patch: { hueOffset: -45 } }))
-  assert.equal(state.roles.tertiary.hueOffset, -45)
+  state = studioReducer(
+    state,
+    updateVariantRole({
+      role: 'primary',
+      rule: {
+        kind: 'parametric',
+        hue: { mode: 'fixed', hue: 210 },
+        chroma: { mode: 'scale', factor: 1, min: 0.14 },
+      },
+    }),
+  )
+  assert.equal(state.variant.roles.primary.kind, 'parametric')
 
-  state = variantReducer(state, resetAllRoleOffsets())
-  assert.equal(state.roles.tertiary.hueOffset, 180)
+  state = studioReducer(
+    state,
+    upsertExtraRole({
+      name: 'spark',
+      rule: {
+        kind: 'parametric',
+        hue: { mode: 'relativeTo', role: 'primary', degrees: 120 },
+        chroma: { mode: 'fixed', chroma: 0.16 },
+      },
+    }),
+  )
+  assert.ok(state.variant.extras?.spark)
 
-  state = variantReducer(state, setCustomVariantEnabled(false))
-  assert.equal(state.enabled, false)
+  state = studioReducer(state, removeExtraRole('spark'))
+  assert.equal(state.variant.extras?.spark, undefined)
 })

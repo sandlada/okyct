@@ -1,9 +1,15 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import type { CvdType } from '../../color/benchmark.ts'
 import type { EmissivePanelType } from '../../color/emissive.ts'
-import type { PaletteVariant } from '../../color/palettes.ts'
+import {
+  PaletteVariants,
+  type PaletteRoleRule,
+  type PaletteVariant,
+} from '../../color/palettes.ts'
 import type { CustomColorConfig } from '../../color/scheme.ts'
 import type { ExtractedSeedColor } from '../../color/imageQuantizer.ts'
+
+export type PaletteRoleName = keyof PaletteVariant['roles']
 
 export type { CvdType, EmissivePanelType, PaletteVariant, CustomColorConfig, ExtractedSeedColor }
 
@@ -30,7 +36,7 @@ const CustomColorPool = ['#7E57C2', '#00897B', '#EC407A', '#5C6BC0'] as const
 const InitialStudioState: StudioState = {
   sourceHex: '#1A73E8',
   settledSourceHex: '#1A73E8',
-  variant: 'tonalSpot',
+  variant: PaletteVariants.TonalSpot,
   contrastLevel: 0,
   settledContrastLevel: 0,
   harmonize: true,
@@ -59,6 +65,50 @@ const studioSlice = createSlice({
     },
     setVariant(state, action: PayloadAction<PaletteVariant>) {
       state.variant = action.payload
+    },
+    updateVariantRole(
+      state,
+      action: PayloadAction<{ role: PaletteRoleName; rule: PaletteRoleRule }>,
+    ) {
+      state.variant = {
+        ...state.variant,
+        roles: {
+          ...state.variant.roles,
+          [action.payload.role]: action.payload.rule,
+        },
+      }
+    },
+    upsertExtraRole(
+      state,
+      action: PayloadAction<{ name: string; rule: PaletteRoleRule; previousName?: string }>,
+    ) {
+      const nextExtras = { ...(state.variant.extras ?? {}) }
+      if (action.payload.previousName && action.payload.previousName !== action.payload.name) {
+        delete nextExtras[action.payload.previousName]
+      }
+      nextExtras[action.payload.name] = action.payload.rule
+      state.variant = {
+        ...state.variant,
+        extras: nextExtras,
+      }
+    },
+    removeExtraRole(state, action: PayloadAction<string>) {
+      if (!state.variant.extras) {
+        return
+      }
+      const nextExtras = { ...state.variant.extras }
+      delete nextExtras[action.payload]
+      state.variant = {
+        ...state.variant,
+        extras: nextExtras,
+      }
+    },
+    renameVariant(state, action: PayloadAction<{ id?: string; name: string }>) {
+      state.variant = {
+        ...state.variant,
+        ...(action.payload.id !== undefined ? { id: action.payload.id } : {}),
+        name: action.payload.name,
+      }
     },
     setContrastLevel(state, action: PayloadAction<number>) {
       state.contrastLevel = action.payload
@@ -124,6 +174,10 @@ export const {
   setSourceHex,
   settleSourceHex,
   setVariant,
+  updateVariantRole,
+  upsertExtraRole,
+  removeExtraRole,
+  renameVariant,
   setContrastLevel,
   settleContrastLevel,
   setHarmonize,

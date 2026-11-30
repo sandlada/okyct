@@ -1,12 +1,12 @@
 use std::collections::BTreeMap;
 
-use crate::domain::models::OkyctError;
-use crate::ports::inbound::{
-    DynamicSchemeColors, StateLayerBlendSpace, StateLayersOption, SystemColorToken,
-};
 use super::internal::composite_guarded_state_hex::composite_guarded_state_hex;
 use super::internal::scheme_token_role_map::{
     format_state_layer_key, normalize_state_layer_states, stateful_token_overlay,
+};
+use crate::domain::models::OkyctError;
+use crate::ports::inbound::{
+    DynamicSchemeColors, StateLayerBlendSpace, StateLayersOption, SystemColorToken,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

@@ -19,8 +19,9 @@ public sealed partial class TokenExporter : ITokenExporterPort
     {
         ArgumentNullException.ThrowIfNull(theme);
         var p = theme.Palettes;
+        var extras = p.Extras.ToDictionary(kv => kv.Key, kv => (ITonalPalettePort)kv.Value, StringComparer.Ordinal);
         PaletteSet<ITonalPalettePort> palettes = new(p.Primary, p.Secondary, p.Tertiary, p.Neutral,
-            p.NeutralVariant, p.Error, p.Warning, p.Success, p.Info);
+            p.NeutralVariant, p.Error, p.Warning, p.Success, p.Info, extras);
         return ExportTheme(new ExportThemeInput(theme.LightScheme, theme.DarkScheme, palettes,
             CustomColorsLight: theme.LightCustomColors, CustomColorsDark: theme.DarkCustomColors), options);
     }
@@ -32,8 +33,9 @@ public sealed partial class TokenExporter : ITokenExporterPort
         if (input.Palettes is null && input.SourceHex is { } seed)
         {
             var p = Palettes.CreatePalettesFromSource(seed, new CreatePalettesOptions(input.Variant, input.HarmonizeSemantics));
+            var extras = p.Extras.ToDictionary(kv => kv.Key, kv => (ITonalPalettePort)kv.Value, StringComparer.Ordinal);
             input = input with { Palettes = new(p.Primary, p.Secondary, p.Tertiary, p.Neutral, p.NeutralVariant,
-                p.Error, p.Warning, p.Success, p.Info) };
+                p.Error, p.Warning, p.Success, p.Info, extras) };
         }
 
         return options.Format switch
@@ -251,11 +253,12 @@ public sealed partial class TokenExporter : ITokenExporterPort
     private static string PaletteBlock(PaletteSet<ITonalPalettePort>? palettes, CssColorFormat format)
     {
         if (palettes is null) return "";
-        (string Name, ITonalPalettePort Palette)[] roles =
+        IEnumerable<(string Name, ITonalPalettePort Palette)> roles =
         [
             ("primary", palettes.Primary), ("secondary", palettes.Secondary), ("tertiary", palettes.Tertiary),
             ("neutral", palettes.Neutral), ("neutral-variant", palettes.NeutralVariant), ("error", palettes.Error),
-            ("warning", palettes.Warning), ("success", palettes.Success), ("info", palettes.Info)
+            ("warning", palettes.Warning), ("success", palettes.Success), ("info", palettes.Info),
+            ..palettes.Extras.Select(kv => (KebabCase(kv.Key), kv.Value))
         ];
         var entries = from role in roles
                       from tone in StandardTones.Values

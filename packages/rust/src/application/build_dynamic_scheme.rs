@@ -1,5 +1,10 @@
 use std::collections::BTreeMap;
 
+use super::internal::refine_tone_for_contrast::refine_tone_for_contrast;
+use super::internal::scheme_token_role_map::{
+    SchemeRoleKind, normalize_state_layer_states, scheme_token_role,
+};
+use super::state_layers::{ResolveSchemeStateLayersOptions, resolve_scheme_state_layers_ordered};
 use crate::domain::models::{
     ColorToneInput, ContrastMetric, ContrastSolveOptions, GamutTarget, Okyct, OkyctError,
 };
@@ -11,13 +16,6 @@ use crate::ports::inbound::{
     SystemColorToken, ThemeMode, TonalPalettePort,
 };
 use crate::ports::outbound::{DisplayPhysicsPort, EmissiveRoleKind};
-use super::internal::refine_tone_for_contrast::refine_tone_for_contrast;
-use super::internal::scheme_token_role_map::{
-    SchemeRoleKind, normalize_state_layer_states, scheme_token_role,
-};
-use super::state_layers::{
-    ResolveSchemeStateLayersOptions, resolve_scheme_state_layers_ordered,
-};
 
 struct ContrastPairSpec {
     fg: SystemColorToken,
@@ -152,8 +150,14 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
     if !is_dark {
         tones.insert(SystemColorToken::Primary, adjust_tone(40.0, false, 12.0));
         tones.insert(SystemColorToken::OnPrimary, fg_highlight_cap);
-        tones.insert(SystemColorToken::PrimaryContainer, adjust_tone(90.0, true, 5.0));
-        tones.insert(SystemColorToken::OnPrimaryContainer, adjust_tone(10.0, false, 6.0));
+        tones.insert(
+            SystemColorToken::PrimaryContainer,
+            adjust_tone(90.0, true, 5.0),
+        );
+        tones.insert(
+            SystemColorToken::OnPrimaryContainer,
+            adjust_tone(10.0, false, 6.0),
+        );
         tones.insert(SystemColorToken::PrimaryFixed, peak_white_cap.min(90.0));
         tones.insert(SystemColorToken::PrimaryFixedDim, 80.0);
         tones.insert(SystemColorToken::OnPrimaryFixed, 10.0);
@@ -161,13 +165,25 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
 
         tones.insert(SystemColorToken::Secondary, adjust_tone(40.0, false, 10.0));
         tones.insert(SystemColorToken::OnSecondary, fg_highlight_cap);
-        tones.insert(SystemColorToken::SecondaryContainer, adjust_tone(90.0, true, 5.0));
-        tones.insert(SystemColorToken::OnSecondaryContainer, adjust_tone(10.0, false, 6.0));
+        tones.insert(
+            SystemColorToken::SecondaryContainer,
+            adjust_tone(90.0, true, 5.0),
+        );
+        tones.insert(
+            SystemColorToken::OnSecondaryContainer,
+            adjust_tone(10.0, false, 6.0),
+        );
 
         tones.insert(SystemColorToken::Tertiary, adjust_tone(40.0, false, 10.0));
         tones.insert(SystemColorToken::OnTertiary, fg_highlight_cap);
-        tones.insert(SystemColorToken::TertiaryContainer, adjust_tone(90.0, true, 5.0));
-        tones.insert(SystemColorToken::OnTertiaryContainer, adjust_tone(10.0, false, 6.0));
+        tones.insert(
+            SystemColorToken::TertiaryContainer,
+            adjust_tone(90.0, true, 5.0),
+        );
+        tones.insert(
+            SystemColorToken::OnTertiaryContainer,
+            adjust_tone(10.0, false, 6.0),
+        );
 
         tones.insert(SystemColorToken::Error, adjust_tone(40.0, false, 10.0));
         tones.insert(SystemColorToken::OnError, fg_highlight_cap);
@@ -186,16 +202,28 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
 
         tones.insert(SystemColorToken::Info, adjust_tone(40.0, false, 10.0));
         tones.insert(SystemColorToken::OnInfo, fg_highlight_cap);
-        tones.insert(SystemColorToken::InfoContainer, adjust_tone(90.0, true, 5.0));
-        tones.insert(SystemColorToken::OnInfoContainer, adjust_tone(10.0, false, 6.0));
+        tones.insert(
+            SystemColorToken::InfoContainer,
+            adjust_tone(90.0, true, 5.0),
+        );
+        tones.insert(
+            SystemColorToken::OnInfoContainer,
+            adjust_tone(10.0, false, 6.0),
+        );
 
         tones.insert(
             SystemColorToken::Surface,
             light_surface_cap.min(adjust_tone(98.0, true, 2.0)),
         );
         tones.insert(SystemColorToken::OnSurface, adjust_tone(10.0, false, 8.0));
-        tones.insert(SystemColorToken::SurfaceVariant, adjust_tone(90.0, false, 4.0));
-        tones.insert(SystemColorToken::OnSurfaceVariant, adjust_tone(30.0, false, 10.0));
+        tones.insert(
+            SystemColorToken::SurfaceVariant,
+            adjust_tone(90.0, false, 4.0),
+        );
+        tones.insert(
+            SystemColorToken::OnSurfaceVariant,
+            adjust_tone(30.0, false, 10.0),
+        );
 
         tones.insert(SystemColorToken::SurfaceDim, 87.0);
         tones.insert(SystemColorToken::SurfaceBright, light_surface_cap);
@@ -209,28 +237,53 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
         );
         tones.insert(
             SystemColorToken::SurfaceContainerLow,
-            if profile == EmissivePanelType::MicroOledXr { 92.0 } else { 96.0 },
+            if profile == EmissivePanelType::MicroOledXr {
+                92.0
+            } else {
+                96.0
+            },
         );
         tones.insert(
             SystemColorToken::SurfaceContainer,
-            if profile == EmissivePanelType::MicroOledXr { 90.0 } else { 94.0 },
+            if profile == EmissivePanelType::MicroOledXr {
+                90.0
+            } else {
+                94.0
+            },
         );
         tones.insert(
             SystemColorToken::SurfaceContainerHigh,
-            if profile == EmissivePanelType::MicroOledXr { 88.0 } else { 92.0 },
+            if profile == EmissivePanelType::MicroOledXr {
+                88.0
+            } else {
+                92.0
+            },
         );
         tones.insert(
             SystemColorToken::SurfaceContainerHighest,
-            if profile == EmissivePanelType::MicroOledXr { 85.0 } else { 90.0 },
+            if profile == EmissivePanelType::MicroOledXr {
+                85.0
+            } else {
+                90.0
+            },
         );
 
         tones.insert(SystemColorToken::Outline, adjust_tone(50.0, false, 15.0));
-        tones.insert(SystemColorToken::OutlineVariant, adjust_tone(80.0, false, 10.0));
+        tones.insert(
+            SystemColorToken::OutlineVariant,
+            adjust_tone(80.0, false, 10.0),
+        );
         tones.insert(SystemColorToken::InverseSurface, 20.0);
-        tones.insert(SystemColorToken::InverseOnSurface, fg_highlight_cap.min(95.0));
+        tones.insert(
+            SystemColorToken::InverseOnSurface,
+            fg_highlight_cap.min(95.0),
+        );
         tones.insert(SystemColorToken::InversePrimary, 80.0);
         tones.insert(SystemColorToken::InverseOnPrimary, 20.0);
-        tones.insert(SystemColorToken::InversePrimaryContainer, adjust_tone(30.0, false, 6.0));
+        tones.insert(
+            SystemColorToken::InversePrimaryContainer,
+            adjust_tone(30.0, false, 6.0),
+        );
         tones.insert(
             SystemColorToken::InverseOnPrimaryContainer,
             fg_highlight_cap.min(adjust_tone(90.0, true, 6.0)),
@@ -243,7 +296,10 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
             peak_white_cap.min(adjust_tone(80.0, true, 12.0)),
         );
         tones.insert(SystemColorToken::OnPrimary, adjust_tone(20.0, false, 10.0));
-        tones.insert(SystemColorToken::PrimaryContainer, adjust_tone(30.0, false, 6.0));
+        tones.insert(
+            SystemColorToken::PrimaryContainer,
+            adjust_tone(30.0, false, 6.0),
+        );
         tones.insert(
             SystemColorToken::OnPrimaryContainer,
             fg_highlight_cap.min(adjust_tone(90.0, true, 6.0)),
@@ -257,8 +313,14 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
             SystemColorToken::Secondary,
             peak_white_cap.min(adjust_tone(80.0, true, 10.0)),
         );
-        tones.insert(SystemColorToken::OnSecondary, adjust_tone(20.0, false, 10.0));
-        tones.insert(SystemColorToken::SecondaryContainer, adjust_tone(30.0, false, 6.0));
+        tones.insert(
+            SystemColorToken::OnSecondary,
+            adjust_tone(20.0, false, 10.0),
+        );
+        tones.insert(
+            SystemColorToken::SecondaryContainer,
+            adjust_tone(30.0, false, 6.0),
+        );
         tones.insert(
             SystemColorToken::OnSecondaryContainer,
             fg_highlight_cap.min(adjust_tone(90.0, true, 6.0)),
@@ -269,7 +331,10 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
             peak_white_cap.min(adjust_tone(80.0, true, 10.0)),
         );
         tones.insert(SystemColorToken::OnTertiary, adjust_tone(20.0, false, 10.0));
-        tones.insert(SystemColorToken::TertiaryContainer, adjust_tone(30.0, false, 6.0));
+        tones.insert(
+            SystemColorToken::TertiaryContainer,
+            adjust_tone(30.0, false, 6.0),
+        );
         tones.insert(
             SystemColorToken::OnTertiaryContainer,
             fg_highlight_cap.min(adjust_tone(90.0, true, 6.0)),
@@ -281,7 +346,10 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
         );
         tones.insert(SystemColorToken::OnError, 20.0);
         tones.insert(SystemColorToken::ErrorContainer, 30.0);
-        tones.insert(SystemColorToken::OnErrorContainer, fg_highlight_cap.min(90.0));
+        tones.insert(
+            SystemColorToken::OnErrorContainer,
+            fg_highlight_cap.min(90.0),
+        );
 
         tones.insert(
             SystemColorToken::Warning,
@@ -289,7 +357,10 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
         );
         tones.insert(SystemColorToken::OnWarning, 20.0);
         tones.insert(SystemColorToken::WarningContainer, 32.0);
-        tones.insert(SystemColorToken::OnWarningContainer, fg_highlight_cap.min(90.0));
+        tones.insert(
+            SystemColorToken::OnWarningContainer,
+            fg_highlight_cap.min(90.0),
+        );
 
         tones.insert(
             SystemColorToken::Success,
@@ -297,7 +368,10 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
         );
         tones.insert(SystemColorToken::OnSuccess, 18.0);
         tones.insert(SystemColorToken::SuccessContainer, 28.0);
-        tones.insert(SystemColorToken::OnSuccessContainer, fg_highlight_cap.min(90.0));
+        tones.insert(
+            SystemColorToken::OnSuccessContainer,
+            fg_highlight_cap.min(90.0),
+        );
 
         tones.insert(
             SystemColorToken::Info,
@@ -305,14 +379,20 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
         );
         tones.insert(SystemColorToken::OnInfo, 20.0);
         tones.insert(SystemColorToken::InfoContainer, 30.0);
-        tones.insert(SystemColorToken::OnInfoContainer, fg_highlight_cap.min(90.0));
+        tones.insert(
+            SystemColorToken::OnInfoContainer,
+            fg_highlight_cap.min(90.0),
+        );
 
         tones.insert(SystemColorToken::Surface, df_surface);
         tones.insert(
             SystemColorToken::OnSurface,
             fg_highlight_cap.min(adjust_tone(90.0, true, 8.0)),
         );
-        tones.insert(SystemColorToken::SurfaceVariant, adjust_tone(30.0, true, 5.0));
+        tones.insert(
+            SystemColorToken::SurfaceVariant,
+            adjust_tone(30.0, true, 5.0),
+        );
         tones.insert(
             SystemColorToken::OnSurfaceVariant,
             fg_highlight_cap.min(adjust_tone(80.0, true, 10.0)),
@@ -327,13 +407,22 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
         tones.insert(SystemColorToken::SurfaceContainerHighest, df_highest);
 
         tones.insert(SystemColorToken::Outline, adjust_tone(60.0, true, 15.0));
-        tones.insert(SystemColorToken::OutlineVariant, adjust_tone(30.0, true, 10.0));
+        tones.insert(
+            SystemColorToken::OutlineVariant,
+            adjust_tone(30.0, true, 10.0),
+        );
         tones.insert(SystemColorToken::InverseSurface, peak_white_cap.min(90.0));
         tones.insert(SystemColorToken::InverseOnSurface, 20.0);
         tones.insert(SystemColorToken::InversePrimary, 40.0);
         tones.insert(SystemColorToken::InverseOnPrimary, fg_highlight_cap);
-        tones.insert(SystemColorToken::InversePrimaryContainer, adjust_tone(90.0, true, 5.0));
-        tones.insert(SystemColorToken::InverseOnPrimaryContainer, adjust_tone(10.0, false, 6.0));
+        tones.insert(
+            SystemColorToken::InversePrimaryContainer,
+            adjust_tone(90.0, true, 5.0),
+        );
+        tones.insert(
+            SystemColorToken::InverseOnPrimaryContainer,
+            adjust_tone(10.0, false, 6.0),
+        );
         tones.insert(SystemColorToken::Scrim, 0.0);
         tones.insert(SystemColorToken::Shadow, 0.0);
     }
@@ -352,11 +441,12 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
             * 100.0;
 
         if weighted_apl > 65.0 {
-            let cap = |tones: &mut BTreeMap<SystemColorToken, f64>, tok: SystemColorToken, max_v: f64| {
-                if let Some(v) = tones.get_mut(&tok) {
-                    *v = v.min(max_v);
-                }
-            };
+            let cap =
+                |tones: &mut BTreeMap<SystemColorToken, f64>, tok: SystemColorToken, max_v: f64| {
+                    if let Some(v) = tones.get_mut(&tok) {
+                        *v = v.min(max_v);
+                    }
+                };
             cap(&mut tones, SystemColorToken::Surface, 84.0);
             cap(&mut tones, SystemColorToken::SurfaceBright, 86.0);
             cap(&mut tones, SystemColorToken::SurfaceContainerLowest, 86.0);
@@ -390,48 +480,164 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
     let target_outline_apca = if c >= 0.5 { 60.0 } else { 45.0 };
 
     let pair_specs = [
-        ContrastPairSpec { fg: SystemColorToken::OnPrimary, bg: SystemColorToken::Primary, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnPrimaryContainer, bg: SystemColorToken::PrimaryContainer, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnPrimaryFixed, bg: SystemColorToken::PrimaryFixed, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnPrimaryFixedVariant, bg: SystemColorToken::PrimaryFixedDim, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnSecondary, bg: SystemColorToken::Secondary, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnSecondaryContainer, bg: SystemColorToken::SecondaryContainer, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnTertiary, bg: SystemColorToken::Tertiary, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnTertiaryContainer, bg: SystemColorToken::TertiaryContainer, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnSurface, bg: SystemColorToken::Surface, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnSurface, bg: SystemColorToken::SurfaceContainer, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnSurfaceVariant, bg: SystemColorToken::SurfaceVariant, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnError, bg: SystemColorToken::Error, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnErrorContainer, bg: SystemColorToken::ErrorContainer, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnWarning, bg: SystemColorToken::Warning, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnWarningContainer, bg: SystemColorToken::WarningContainer, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnSuccess, bg: SystemColorToken::Success, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnSuccessContainer, bg: SystemColorToken::SuccessContainer, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnInfo, bg: SystemColorToken::Info, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::OnInfoContainer, bg: SystemColorToken::InfoContainer, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::InverseOnSurface, bg: SystemColorToken::InverseSurface, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::InverseOnPrimary, bg: SystemColorToken::InversePrimary, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::InverseOnPrimaryContainer, bg: SystemColorToken::InversePrimaryContainer, min_ratio: target_text_ratio, min_apca: target_text_apca },
-        ContrastPairSpec { fg: SystemColorToken::Outline, bg: SystemColorToken::Surface, min_ratio: target_outline_ratio, min_apca: target_outline_apca },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnPrimary,
+            bg: SystemColorToken::Primary,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnPrimaryContainer,
+            bg: SystemColorToken::PrimaryContainer,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnPrimaryFixed,
+            bg: SystemColorToken::PrimaryFixed,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnPrimaryFixedVariant,
+            bg: SystemColorToken::PrimaryFixedDim,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnSecondary,
+            bg: SystemColorToken::Secondary,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnSecondaryContainer,
+            bg: SystemColorToken::SecondaryContainer,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnTertiary,
+            bg: SystemColorToken::Tertiary,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnTertiaryContainer,
+            bg: SystemColorToken::TertiaryContainer,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnSurface,
+            bg: SystemColorToken::Surface,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnSurface,
+            bg: SystemColorToken::SurfaceContainer,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnSurfaceVariant,
+            bg: SystemColorToken::SurfaceVariant,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnError,
+            bg: SystemColorToken::Error,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnErrorContainer,
+            bg: SystemColorToken::ErrorContainer,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnWarning,
+            bg: SystemColorToken::Warning,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnWarningContainer,
+            bg: SystemColorToken::WarningContainer,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnSuccess,
+            bg: SystemColorToken::Success,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnSuccessContainer,
+            bg: SystemColorToken::SuccessContainer,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnInfo,
+            bg: SystemColorToken::Info,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::OnInfoContainer,
+            bg: SystemColorToken::InfoContainer,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::InverseOnSurface,
+            bg: SystemColorToken::InverseSurface,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::InverseOnPrimary,
+            bg: SystemColorToken::InversePrimary,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::InverseOnPrimaryContainer,
+            bg: SystemColorToken::InversePrimaryContainer,
+            min_ratio: target_text_ratio,
+            min_apca: target_text_apca,
+        },
+        ContrastPairSpec {
+            fg: SystemColorToken::Outline,
+            bg: SystemColorToken::Surface,
+            min_ratio: target_outline_ratio,
+            min_apca: target_outline_apca,
+        },
     ];
 
-    let resolve_role_hex = |palette: &P, tone: f64, role_kind: SchemeRoleKind| -> Result<String, OkyctError> {
-        if tone <= 0.0 {
-            return Ok("#000000".to_string());
-        }
-        let mut hex = palette.tone(tone)?;
-        if burn_in_guard && role_kind != SchemeRoleKind::Surface {
-            hex = physics_port.apply_blue_burn_in_guard(&hex, 0.22, 3.0)?;
-        }
-        if anti_fringing {
-            hex = physics_port.apply_subpixel_edge_compensation(
-                &hex,
-                profile,
-                to_emissive_role_kind(role_kind),
-            )?;
-        }
-        Ok(hex)
-    };
+    let resolve_role_hex =
+        |palette: &P, tone: f64, role_kind: SchemeRoleKind| -> Result<String, OkyctError> {
+            if tone <= 0.0 {
+                return Ok("#000000".to_string());
+            }
+            let mut hex = palette.tone(tone)?;
+            if burn_in_guard && role_kind != SchemeRoleKind::Surface {
+                hex = physics_port.apply_blue_burn_in_guard(&hex, 0.22, 3.0)?;
+            }
+            if anti_fringing {
+                hex = physics_port.apply_subpixel_edge_compensation(
+                    &hex,
+                    profile,
+                    to_emissive_role_kind(role_kind),
+                )?;
+            }
+            Ok(hex)
+        };
 
     let mut resolved_colors: BTreeMap<SystemColorToken, String> = BTreeMap::new();
     for token in SystemColorToken::ALL {
@@ -617,7 +823,8 @@ pub fn build_dynamic_scheme_with_physics<P: TonalPalettePort>(
                 let unguarded_srgb = palette.tone_okyct(measured.t, Some(GamutTarget::Srgb))?;
                 if unguarded_srgb.c > 1e-4 {
                     let chroma_scale = (measured.c / unguarded_srgb.c).min(1.0);
-                    let hue_shift = (measured.h - unguarded_srgb.h + 540.0).rem_euclid(360.0) - 180.0;
+                    let hue_shift =
+                        (measured.h - unguarded_srgb.h + 540.0).rem_euclid(360.0) - 180.0;
                     Okyct::new(
                         (target_gamut_coord.h + hue_shift).rem_euclid(360.0),
                         target_gamut_coord.c * chroma_scale,

@@ -1,8 +1,12 @@
 use std::collections::BTreeMap;
 
-use crate::domain::models::{
-    ColorToneInput, ContrastMetric, ContrastSolveOptions, OkyctError,
+use super::harmonize::harmonize_hex;
+use super::internal::composite_guarded_state_hex::composite_guarded_state_hex;
+use super::internal::scheme_token_role_map::{
+    format_state_layer_key, normalize_state_layer_states,
 };
+use super::tonal_palette::TonalPalette;
+use crate::domain::models::{ColorToneInput, ContrastMetric, ContrastSolveOptions, OkyctError};
 use crate::domain::services::{
     get_apca_contrast, get_contrast_ratio, hex_to_okyct, shortest_hue_delta,
     solve_tones_for_contrast, trim_ascii_whitespace,
@@ -11,10 +15,6 @@ use crate::ports::inbound::{
     CustomColorInput, ResolveCustomColorsOptions, ResolvedCustomColor, ThemeMode,
     TonalPaletteOptions,
 };
-use super::harmonize::harmonize_hex;
-use super::internal::composite_guarded_state_hex::composite_guarded_state_hex;
-use super::internal::scheme_token_role_map::{format_state_layer_key, normalize_state_layer_states};
-use super::tonal_palette::TonalPalette;
 
 fn meets_target(
     fg_hex: &str,

@@ -1,16 +1,16 @@
 use std::collections::HashMap;
 
-use crate::domain::models::{CssColorFormat, OkyctError};
-use crate::ports::inbound::{
-    DynamicSchemeColors, ResolvedCustomColor, StateLayersOption, SystemColorToken,
-};
-use crate::ports::outbound::ExportTokensBaseOptions;
 use super::internal::assert_no_token_collision::register_token_key;
 use super::internal::format_export_color::{format_color_value, format_scheme_token};
 use super::internal::resolve_export_state_layers::{
     resolve_custom_state_layers_for_export, resolve_system_state_layers_for_export,
 };
 use super::internal::serialize_canonical_json::{JsonValue, serialize_canonical_json};
+use crate::domain::models::{CssColorFormat, OkyctError};
+use crate::ports::inbound::{
+    DynamicSchemeColors, ResolvedCustomColor, StateLayersOption, SystemColorToken,
+};
+use crate::ports::outbound::ExportTokensBaseOptions;
 
 fn extract_tokens(
     scheme: &DynamicSchemeColors,

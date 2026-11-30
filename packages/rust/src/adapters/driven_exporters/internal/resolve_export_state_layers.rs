@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use crate::application::{
     ResolveSchemeStateLayersOptions, resolve_scheme_state_layers_ordered, stack_state_layers,
 };
@@ -7,6 +6,7 @@ use crate::ports::inbound::{
     DynamicSchemeColors, ResolvedCustomColor, StackStateInput, StateLayerState, StateLayersOption,
     SystemColorToken,
 };
+use std::collections::HashSet;
 
 fn normalize_states(option: &StateLayersOption) -> Vec<StateLayerState> {
     match option {
@@ -125,13 +125,17 @@ pub fn resolve_custom_state_layers_for_export(
 
                 let c_hex = match existing.and_then(|m| m.get(&format!("color{cap}"))) {
                     Some(h) => h.clone(),
-                    None => stack_state_layers(&stack_state, &custom.color, &custom.on_color)?.final_hex,
+                    None => {
+                        stack_state_layers(&stack_state, &custom.color, &custom.on_color)?.final_hex
+                    }
                 };
                 color_states.push((state, c_hex));
 
                 let oc_hex = match existing.and_then(|m| m.get(&format!("onColor{cap}"))) {
                     Some(h) => h.clone(),
-                    None => stack_state_layers(&stack_state, &custom.on_color, &custom.color)?.final_hex,
+                    None => {
+                        stack_state_layers(&stack_state, &custom.on_color, &custom.color)?.final_hex
+                    }
                 };
                 on_color_states.push((state, oc_hex));
 
@@ -148,7 +152,8 @@ pub fn resolve_custom_state_layers_for_export(
                 };
                 container_states.push((state, cc_hex));
 
-                let occ_hex = match existing.and_then(|m| m.get(&format!("onColorContainer{cap}"))) {
+                let occ_hex = match existing.and_then(|m| m.get(&format!("onColorContainer{cap}")))
+                {
                     Some(h) => h.clone(),
                     None => {
                         stack_state_layers(

@@ -1,16 +1,17 @@
-use std::f64::consts::PI;
-use crate::domain::models::{GamutCheckResult, GamutCusp, GamutTarget, Okyct, OkyctError, Rgb};
 use super::internal::eval_linear_gamut_margin::eval_linear_gamut_margin;
 use super::internal::find_cusp_for_max_chroma::find_cusp_for_max_chroma;
 use super::srgb_to_linear::linear_to_srgb;
 use super::tone_y::tone_to_y;
+use crate::domain::models::{GamutCheckResult, GamutCusp, GamutTarget, Okyct, OkyctError, Rgb};
+use std::f64::consts::PI;
 
 const GAMUT_TOLERANCE: f64 = 1e-5;
 const GAMUT_SEARCH_MARGIN_TOLERANCE: f64 = 1e-6;
 
 pub fn is_in_gamut(okyct: Okyct, gamut: GamutTarget) -> Result<GamutCheckResult, OkyctError> {
     let Okyct { h, c, t } = okyct;
-    if !h.is_finite() || !c.is_finite() || !t.is_finite() || c < 0.0 || !(0.0..=100.0).contains(&t) {
+    if !h.is_finite() || !c.is_finite() || !t.is_finite() || c < 0.0 || !(0.0..=100.0).contains(&t)
+    {
         return Err(OkyctError::new(format!(
             "Invalid OKYCT coordinates for gamut check: h={h}, c={c}, t={t}. Expected finite h, c >= 0, and t in [0, 100]."
         )));
@@ -99,8 +100,9 @@ pub fn find_max_chroma_for_tone(h: f64, t: f64, gamut: GamutTarget) -> Result<f6
     }
 
     if f_high.is_nan() {
-        f_high = eval_linear_gamut_margin(target_y, high * cos_h, high * sin_h, gamut, Some(last_l))
-            .margin;
+        f_high =
+            eval_linear_gamut_margin(target_y, high * cos_h, high * sin_h, gamut, Some(last_l))
+                .margin;
     }
 
     let mut side = 0;

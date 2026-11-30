@@ -253,7 +253,8 @@ fn extract_hue_tone_grid_seeds(
             } else {
                 1.0
             };
-            let score = (weighted_pop / (valid_pixels as f64)) * 100.0 * chroma_factor * tone_penalty;
+            let score =
+                (weighted_pop / (valid_pixels as f64)) * 100.0 * chroma_factor * tone_penalty;
 
             scores.push(SeedCandidate {
                 hue: mean_hue,

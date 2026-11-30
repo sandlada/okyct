@@ -1,11 +1,11 @@
+use super::apply_blue_burn_in_guard::apply_blue_burn_in_guard;
+use super::emissive_panel_specs::get_emissive_panel_spec;
+use super::internal::apply_subpixel_edge_compensation::apply_subpixel_edge_compensation;
 use crate::application::lookup_scheme_token_role::lookup_scheme_token_role_kind;
 use crate::domain::models::{ColorConversionOptions, Okyct, OkyctError};
 use crate::domain::services::{hex_to_okyct, okyct_to_hex, trim_ascii_whitespace};
 use crate::ports::inbound::EmissivePanelType;
 use crate::ports::outbound::EmissiveRoleKind;
-use super::apply_blue_burn_in_guard::apply_blue_burn_in_guard;
-use super::emissive_panel_specs::get_emissive_panel_spec;
-use super::internal::apply_subpixel_edge_compensation::apply_subpixel_edge_compensation;
 
 fn is_valid_hex(trimmed: &str) -> bool {
     let bytes = trimmed.as_bytes();
@@ -71,7 +71,8 @@ pub fn apply_emissive_profile_to_token_hex(
     }
 
     if anti_fringing {
-        out_hex = apply_subpixel_edge_compensation(&out_hex, profile, classify_emissive_token_role(key))?;
+        out_hex =
+            apply_subpixel_edge_compensation(&out_hex, profile, classify_emissive_token_role(key))?;
     }
 
     Ok(out_hex)
@@ -120,7 +121,12 @@ mod tests {
     fn apply_emissive_profile_classifies_micro_oled_roles() {
         let accent = apply("primary");
         assert_eq!(accent, "#ee392b");
-        for key in ["secondary", "primaryContainer", "primary-container", "brandBlue"] {
+        for key in [
+            "secondary",
+            "primaryContainer",
+            "primary-container",
+            "brandBlue",
+        ] {
             assert_eq!(apply(key), accent, "{key}");
         }
         for key in [

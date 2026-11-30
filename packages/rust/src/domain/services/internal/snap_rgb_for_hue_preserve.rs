@@ -1,7 +1,7 @@
-use std::f64::consts::PI;
-use crate::domain::models::Rgb;
 use super::super::tone_y::{tone_to_y_unchecked as tone_to_y, y_to_tone_unchecked as y_to_tone};
 use super::srgb_lut::srgb_byte_to_linear;
+use crate::domain::models::Rgb;
+use std::f64::consts::PI;
 
 const HUE_SNAP_MIN_CHROMA_FOR_DRIFT: f64 = 0.01;
 const HUE_SNAP_MIN_CHROMA_SQ: f64 = HUE_SNAP_MIN_CHROMA_FOR_DRIFT * HUE_SNAP_MIN_CHROMA_FOR_DRIFT;

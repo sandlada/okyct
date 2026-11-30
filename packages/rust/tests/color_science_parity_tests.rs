@@ -6,13 +6,13 @@ use std::path::Path;
 use common::{Json, parse_json, sha256_hex};
 use okyct::{
     AuditSchemeCvdOptions, BlendSpace, BuildSchemeOptions, ColorConversionOptions, ColorLayer,
-    ColorToneInput, ContrastMetric, ContrastSolveOptions, CreatePalettesOptions, CreateThemeOptions,
-    CssColorFormat, CssColorMixSpace, CssSchemeMode, CustomColorInput, CvdType, EmissivePanelType,
-    EmissiveSchemeOptions, ExportThemeOptions, ExtractSeedsOptions, GamutMappingMode, GamutTarget,
-    ImagePixelBuffer, ImageQuantizerMode, NamingCase, Okyct, OkyctTheme,
-    PaletteVariant, Rgb, StackOptions, StackStateInput, StandardPaletteKey, StateLayerState,
-    StateLayersOption, SystemColorToken, ThemeMode, TokenExportFormat, audit_oled_power,
-    audit_scheme_cvd, audit_stacked_contrast, build_dynamic_scheme_from_palettes,
+    ColorToneInput, ContrastMetric, ContrastSolveOptions, CreatePalettesOptions,
+    CreateThemeOptions, CssColorFormat, CssColorMixSpace, CssSchemeMode, CustomColorInput, CvdType,
+    EmissivePanelType, EmissiveSchemeOptions, ExportThemeOptions, ExtractSeedsOptions,
+    GamutMappingMode, GamutTarget, ImagePixelBuffer, ImageQuantizerMode, NamingCase, Okyct,
+    OkyctTheme, PaletteVariant, Rgb, StackOptions, StackStateInput, StandardPaletteKey,
+    StateLayerState, StateLayersOption, SystemColorToken, ThemeMode, TokenExportFormat,
+    audit_oled_power, audit_scheme_cvd, audit_stacked_contrast, build_dynamic_scheme_from_palettes,
     compute_color_emissive_telemetry, create_palettes_from_source, create_theme, diff_theme_parity,
     extract_seeds_from_image_data, filter_tokens, find_gamut_cusp, find_max_chroma_for_tone,
     flatten_tokens, get_apca_contrast, get_contrast_ratio, get_delta_e_2000, get_delta_e_oklab,
@@ -129,7 +129,10 @@ fn all_typescript_color_science_fixtures_pass() {
     for (idx, item) in fixtures.iter().enumerate() {
         let api = item.get("api").unwrap().as_str().unwrap();
         let args = item.get("args").unwrap().as_array().unwrap();
-        let throws = item.get("throws").and_then(|v| v.as_bool()).unwrap_or(false);
+        let throws = item
+            .get("throws")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
         let expected = item.get("expected");
         let ctx = format!("fixture[{idx}] {api}");
 
@@ -170,8 +173,8 @@ fn all_typescript_color_science_fixtures_pass() {
                 assert_near(r, expected.unwrap().as_f64().unwrap(), 1e-12, &ctx);
             }
             "getDeltaE2000" => {
-                let r = get_delta_e_2000(args[0].as_str().unwrap(), args[1].as_str().unwrap())
-                    .unwrap();
+                let r =
+                    get_delta_e_2000(args[0].as_str().unwrap(), args[1].as_str().unwrap()).unwrap();
                 assert_near(r, expected.unwrap().as_f64().unwrap(), 1e-12, &ctx);
             }
             "simulateCvd" => {
@@ -186,20 +189,26 @@ fn all_typescript_color_science_fixtures_pass() {
                 assert_near(r, expected.unwrap().as_f64().unwrap(), 1e-12, &ctx);
             }
             "findGamutCusp" => {
-                let gamut = GamutTarget::parse(
-                    args[1].get("gamut").unwrap().as_str().unwrap(),
-                )
-                .unwrap();
+                let gamut =
+                    GamutTarget::parse(args[1].get("gamut").unwrap().as_str().unwrap()).unwrap();
                 let r = find_gamut_cusp(args[0].as_f64().unwrap(), gamut).unwrap();
                 let exp = expected.unwrap();
-                assert_near(r.tone, exp.get("tone").unwrap().as_f64().unwrap(), 1e-9, &ctx);
-                assert_near(r.chroma, exp.get("chroma").unwrap().as_f64().unwrap(), 1e-9, &ctx);
+                assert_near(
+                    r.tone,
+                    exp.get("tone").unwrap().as_f64().unwrap(),
+                    1e-9,
+                    &ctx,
+                );
+                assert_near(
+                    r.chroma,
+                    exp.get("chroma").unwrap().as_f64().unwrap(),
+                    1e-9,
+                    &ctx,
+                );
             }
             "findMaxChromaForTone" => {
-                let gamut = GamutTarget::parse(
-                    args[2].get("gamut").unwrap().as_str().unwrap(),
-                )
-                .unwrap();
+                let gamut =
+                    GamutTarget::parse(args[2].get("gamut").unwrap().as_str().unwrap()).unwrap();
                 let r = find_max_chroma_for_tone(
                     args[0].as_f64().unwrap(),
                     args[1].as_f64().unwrap(),
@@ -209,13 +218,15 @@ fn all_typescript_color_science_fixtures_pass() {
                 assert_near(r, expected.unwrap().as_f64().unwrap(), 1e-9, &ctx);
             }
             "isInGamut" => {
-                let gamut = GamutTarget::parse(
-                    args[1].get("gamut").unwrap().as_str().unwrap(),
-                )
-                .unwrap();
+                let gamut =
+                    GamutTarget::parse(args[1].get("gamut").unwrap().as_str().unwrap()).unwrap();
                 let r = is_in_gamut(parse_okyct_json(&args[0]), gamut).unwrap();
                 let exp = expected.unwrap();
-                assert_eq!(r.in_gamut, exp.get("inGamut").unwrap().as_bool().unwrap(), "{ctx}");
+                assert_eq!(
+                    r.in_gamut,
+                    exp.get("inGamut").unwrap().as_bool().unwrap(),
+                    "{ctx}"
+                );
                 let exp_rgb = parse_rgb_json(exp.get("rgb").unwrap());
                 assert_near(r.rgb.r, exp_rgb.r, 1e-9, &ctx);
                 assert_near(r.rgb.g, exp_rgb.g, 1e-9, &ctx);
@@ -233,7 +244,11 @@ fn all_typescript_color_science_fixtures_pass() {
                 };
                 let r = is_in_srgb_gamut(coord).unwrap();
                 let exp = expected.unwrap();
-                assert_eq!(r.in_gamut, exp.get("inGamut").unwrap().as_bool().unwrap(), "{ctx}");
+                assert_eq!(
+                    r.in_gamut,
+                    exp.get("inGamut").unwrap().as_bool().unwrap(),
+                    "{ctx}"
+                );
             }
             "okyctToRgb" => {
                 let gamut = args[1]
@@ -376,7 +391,10 @@ fn all_typescript_color_science_fixtures_pass() {
                 for (actual, exp) in results.iter().zip(exp_arr.iter()) {
                     assert_eq!(actual.id, exp.get("id").unwrap().as_str().unwrap());
                     assert_eq!(actual.name, exp.get("name").unwrap().as_str().unwrap());
-                    assert_eq!(actual.formula, exp.get("formula").unwrap().as_str().unwrap());
+                    assert_eq!(
+                        actual.formula,
+                        exp.get("formula").unwrap().as_str().unwrap()
+                    );
                     assert_eq!(actual.passed, exp.get("passed").unwrap().as_bool().unwrap());
                     assert_eq!(
                         actual.threshold,
@@ -386,7 +404,10 @@ fn all_typescript_color_science_fixtures_pass() {
                         actual.samples_checked,
                         exp.get("samplesChecked").unwrap().as_f64().unwrap() as usize
                     );
-                    assert_eq!(actual.details, exp.get("details").unwrap().as_str().unwrap());
+                    assert_eq!(
+                        actual.details,
+                        exp.get("details").unwrap().as_str().unwrap()
+                    );
                 }
             }
             "palettes" => {
@@ -430,7 +451,10 @@ fn all_typescript_color_science_fixtures_pass() {
                     .map(|l| ColorLayer {
                         color: l.get("color").unwrap().as_str().unwrap().to_string(),
                         opacity: l.get("opacity").unwrap().as_f64().unwrap(),
-                        label: l.get("label").and_then(|v| v.as_str()).map(ToString::to_string),
+                        label: l
+                            .get("label")
+                            .and_then(|v| v.as_str())
+                            .map(ToString::to_string),
                     })
                     .collect();
                 let space = match args[1].as_str().unwrap() {
@@ -439,9 +463,14 @@ fn all_typescript_color_science_fixtures_pass() {
                     "okyct" => BlendSpace::Okyct,
                     other => panic!("unknown space {other}"),
                 };
-                let res = stack_layers(StackOptions { blend_space: space }, &layers, "#128").unwrap();
+                let res =
+                    stack_layers(StackOptions { blend_space: space }, &layers, "#128").unwrap();
                 let exp = expected.unwrap();
-                assert_eq!(res.final_hex, exp.get("finalHex").unwrap().as_str().unwrap(), "{ctx}");
+                assert_eq!(
+                    res.final_hex,
+                    exp.get("finalHex").unwrap().as_str().unwrap(),
+                    "{ctx}"
+                );
                 let exp_okyct = parse_okyct_json(exp.get("finalOkyct").unwrap());
                 assert_near(res.final_okyct.h, exp_okyct.h, 1e-9, &ctx);
                 assert_near(res.final_okyct.c, exp_okyct.c, 1e-9, &ctx);
@@ -458,8 +487,9 @@ fn all_typescript_color_science_fixtures_pass() {
                         label: None,
                     })
                     .collect();
-                let res = stack_to_css_color_mix(CssColorMixSpace::Oklch, &layers, "var(--surface)")
-                    .unwrap();
+                let res =
+                    stack_to_css_color_mix(CssColorMixSpace::Oklch, &layers, "var(--surface)")
+                        .unwrap();
                 assert_eq!(res, expected.unwrap().as_str().unwrap(), "{ctx}");
             }
             "stackStates" => {
@@ -593,7 +623,11 @@ fn all_typescript_color_science_fixtures_pass() {
                     );
                 }
                 let exp_sl = exp.get("stateLayers").unwrap().to_btreemap_str();
-                assert_eq!(scheme.state_layers.as_ref().unwrap(), &exp_sl, "{ctx} stateLayers");
+                assert_eq!(
+                    scheme.state_layers.as_ref().unwrap(),
+                    &exp_sl,
+                    "{ctx} stateLayers"
+                );
             }
             "themeTokens" => {
                 let tokens = theme.tokens(ThemeMode::Dark, true, true).unwrap();
@@ -632,22 +666,38 @@ fn all_typescript_color_science_fixtures_pass() {
                 let exp_arr = expected.unwrap().as_array().unwrap();
                 assert_eq!(actual.len(), exp_arr.len());
                 for (a, e) in actual.iter().zip(exp_arr.iter()) {
-                    assert_eq!(a.fg_role.as_str(), e.get("fgRole").unwrap().as_str().unwrap());
-                    assert_eq!(a.bg_role.as_str(), e.get("bgRole").unwrap().as_str().unwrap());
-                    assert_near(a.wcag_ratio, e.get("wcagRatio").unwrap().as_f64().unwrap(), 1e-9, &ctx);
+                    assert_eq!(
+                        a.fg_role.as_str(),
+                        e.get("fgRole").unwrap().as_str().unwrap()
+                    );
+                    assert_eq!(
+                        a.bg_role.as_str(),
+                        e.get("bgRole").unwrap().as_str().unwrap()
+                    );
+                    assert_near(
+                        a.wcag_ratio,
+                        e.get("wcagRatio").unwrap().as_f64().unwrap(),
+                        1e-9,
+                        &ctx,
+                    );
                     assert_eq!(a.apca_lc, e.get("apcaLc").unwrap().as_f64().unwrap());
                 }
             }
             "cvdAudit" => {
-                let actual =
-                    audit_scheme_cvd(theme.scheme(ThemeMode::Dark), &AuditSchemeCvdOptions::default())
-                        .unwrap();
+                let actual = audit_scheme_cvd(
+                    theme.scheme(ThemeMode::Dark),
+                    &AuditSchemeCvdOptions::default(),
+                )
+                .unwrap();
                 let exp_arr = expected.unwrap().as_array().unwrap();
                 assert_eq!(actual.len(), exp_arr.len());
                 for (a, e) in actual.iter().zip(exp_arr.iter()) {
                     assert_eq!(a.role_a.as_str(), e.get("roleA").unwrap().as_str().unwrap());
                     assert_eq!(a.role_b.as_str(), e.get("roleB").unwrap().as_str().unwrap());
-                    assert_eq!(a.cvd_type.as_str(), e.get("cvdType").unwrap().as_str().unwrap());
+                    assert_eq!(
+                        a.cvd_type.as_str(),
+                        e.get("cvdType").unwrap().as_str().unwrap()
+                    );
                     assert_near(
                         a.delta_e_oklab,
                         e.get("deltaEOklab").unwrap().as_f64().unwrap(),
@@ -667,23 +717,40 @@ fn all_typescript_color_science_fixtures_pass() {
                 );
                 assert_eq!(
                     actual.min_wcag_contrast_after_opt,
-                    exp.get("minWcagContrastAfterOpt").unwrap().as_f64().unwrap(),
+                    exp.get("minWcagContrastAfterOpt")
+                        .unwrap()
+                        .as_f64()
+                        .unwrap(),
                     "{ctx}"
                 );
             }
             "pixelTelemetry" => {
-                let actual =
-                    compute_color_emissive_telemetry(args[0].as_str().unwrap()).unwrap();
+                let actual = compute_color_emissive_telemetry(args[0].as_str().unwrap()).unwrap();
                 let exp = expected.unwrap();
-                assert_eq!(actual.is_pixel_off, exp.get("isPixelOff").unwrap().as_bool().unwrap(), "{ctx}");
-                assert_eq!(actual.emitter_state.as_str(), exp.get("emitterState").unwrap().as_str().unwrap(), "{ctx}");
-                assert_near(actual.power_mw, exp.get("powerMw").unwrap().as_f64().unwrap(), 1e-9, &ctx);
+                assert_eq!(
+                    actual.is_pixel_off,
+                    exp.get("isPixelOff").unwrap().as_bool().unwrap(),
+                    "{ctx}"
+                );
+                assert_eq!(
+                    actual.emitter_state.as_str(),
+                    exp.get("emitterState").unwrap().as_str().unwrap(),
+                    "{ctx}"
+                );
+                assert_near(
+                    actual.power_mw,
+                    exp.get("powerMw").unwrap().as_f64().unwrap(),
+                    1e-9,
+                    &ctx,
+                );
             }
             "exportJson" => {
                 let output = theme
                     .export(&ExportThemeOptions {
                         format: TokenExportFormat::W3c,
-                        state_layers: Some(StateLayersOption::Selected(vec![StateLayerState::Pressed])),
+                        state_layers: Some(StateLayersOption::Selected(vec![
+                            StateLayerState::Pressed,
+                        ])),
                         color_format: CssColorFormat::Hex,
                         ..Default::default()
                     })
@@ -723,7 +790,11 @@ fn all_typescript_color_science_fixtures_pass() {
                     let output = output.unwrap();
                     assert!(!output.contains('\r'), "{ctx} must use LF only");
                     let hash = sha256_hex(output.as_bytes());
-                    assert_eq!(hash, expected.unwrap().as_str().unwrap(), "{ctx} SHA-256 mismatch");
+                    assert_eq!(
+                        hash,
+                        expected.unwrap().as_str().unwrap(),
+                        "{ctx} SHA-256 mismatch"
+                    );
                 }
             }
             "tokenOperators" => {
@@ -751,7 +822,8 @@ fn all_typescript_color_science_fixtures_pass() {
                 let filtered = filter_tokens(&source, |k, _| k.contains("neutral"));
                 let mapped = map_tokens(&source, |v, _| with_alpha(0.5, v).unwrap());
                 let css = to_css_rule_block(" :root ", &styled).unwrap();
-                let variable = to_css_var_ref(Some("--ui"), Some("#fff"), "--PrimaryAccent").unwrap();
+                let variable =
+                    to_css_var_ref(Some("--ui"), Some("#fff"), "--PrimaryAccent").unwrap();
                 let contract = validate_contract(&["PrimaryAccent", "missing"], &source);
                 let diff = diff_theme_parity(&reference, &source);
                 let optimized =
@@ -781,34 +853,81 @@ fn all_typescript_color_science_fixtures_pass() {
                         .map(|(k, v)| (k.clone(), v.as_str().unwrap().to_string()))
                         .collect::<Vec<_>>()
                 );
-                assert_eq!(picked.len(), exp.get("picked").unwrap().as_object().unwrap().len());
-                assert_eq!(omitted.len(), exp.get("omitted").unwrap().as_object().unwrap().len());
-                assert_eq!(filtered.len(), exp.get("filtered").unwrap().as_object().unwrap().len());
+                assert_eq!(
+                    picked.len(),
+                    exp.get("picked").unwrap().as_object().unwrap().len()
+                );
+                assert_eq!(
+                    omitted.len(),
+                    exp.get("omitted").unwrap().as_object().unwrap().len()
+                );
+                assert_eq!(
+                    filtered.len(),
+                    exp.get("filtered").unwrap().as_object().unwrap().len()
+                );
                 assert_eq!(
                     mapped.get("blue").unwrap(),
-                    exp.get("mapped").unwrap().get("blue").unwrap().as_str().unwrap()
+                    exp.get("mapped")
+                        .unwrap()
+                        .get("blue")
+                        .unwrap()
+                        .as_str()
+                        .unwrap()
                 );
                 assert_eq!(css, exp.get("css").unwrap().as_str().unwrap());
                 assert_eq!(variable, exp.get("variable").unwrap().as_str().unwrap());
-                assert_eq!(contract.valid, exp.get("contract").unwrap().get("valid").unwrap().as_bool().unwrap());
-                assert_eq!(diff.is_symmetric, exp.get("diff").unwrap().get("isSymmetric").unwrap().as_bool().unwrap());
+                assert_eq!(
+                    contract.valid,
+                    exp.get("contract")
+                        .unwrap()
+                        .get("valid")
+                        .unwrap()
+                        .as_bool()
+                        .unwrap()
+                );
+                assert_eq!(
+                    diff.is_symmetric,
+                    exp.get("diff")
+                        .unwrap()
+                        .get("isSymmetric")
+                        .unwrap()
+                        .as_bool()
+                        .unwrap()
+                );
                 assert_eq!(
                     optimized.get("blue").unwrap(),
-                    exp.get("optimized").unwrap().get("blue").unwrap().as_str().unwrap()
+                    exp.get("optimized")
+                        .unwrap()
+                        .get("blue")
+                        .unwrap()
+                        .as_str()
+                        .unwrap()
                 );
                 assert_eq!(guarded, exp.get("guarded").unwrap().as_str().unwrap());
                 let exp_power = exp.get("power").unwrap();
                 assert_eq!(
                     power.true_black_token_count,
-                    exp_power.get("trueBlackTokenCount").unwrap().as_f64().unwrap() as usize
+                    exp_power
+                        .get("trueBlackTokenCount")
+                        .unwrap()
+                        .as_f64()
+                        .unwrap() as usize
                 );
                 assert_eq!(
                     power.near_black_token_count,
-                    exp_power.get("nearBlackTokenCount").unwrap().as_f64().unwrap() as usize
+                    exp_power
+                        .get("nearBlackTokenCount")
+                        .unwrap()
+                        .as_f64()
+                        .unwrap() as usize
                 );
                 assert_eq!(
                     power.total_tokens_evaluated,
-                    exp_power.get("totalTokensEvaluated").unwrap().as_f64().unwrap() as usize
+                    exp_power
+                        .get("totalTokensEvaluated")
+                        .unwrap()
+                        .as_f64()
+                        .unwrap() as usize
                 );
                 assert_near(
                     power.average_power_mw,

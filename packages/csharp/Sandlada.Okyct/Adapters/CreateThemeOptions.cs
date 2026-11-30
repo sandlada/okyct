@@ -3,7 +3,7 @@ using Sandlada.Okyct.Ports.Inbound;
 
 namespace Sandlada.Okyct.Adapters;
 
-public sealed record CreateThemeOptions(string SourceHex, PaletteVariant Variant = PaletteVariant.TonalSpot,
+public sealed record CreateThemeOptions(string SourceHex, PaletteVariant? Variant = null,
     bool HarmonizeSemantics = true, double ContrastLevel = 0, ContrastMetric ContrastMetric = ContrastMetric.Both,
     AmbientSurround Ambient = AmbientSurround.Normal, GamutTarget Gamut = GamutTarget.Srgb,
     bool HkCompensation = false, bool SoftKnee = true, EmissiveSchemeOptions? Emissive = null,

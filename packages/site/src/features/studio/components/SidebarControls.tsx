@@ -18,8 +18,12 @@ import {
   setVariant,
   updateCustomColor,
   type CvdType,
-  type PaletteVariant,
 } from '../slice.ts'
+import {
+  BuiltInVariantNames,
+  getBuiltInVariant,
+  type BuiltInVariantName,
+} from '../../../color/palettes.ts'
 import { useQuantizer } from '../use-quantizer.ts'
 import { Tabs } from '../../../ui/Tabs.tsx'
 
@@ -30,15 +34,6 @@ const PRESET_SEEDS = [
   { id: 'forestGreen', hex: '#0F9D58' },
   { id: 'sunsetMagenta', hex: '#D81B60' },
   { id: 'coolTeal', hex: '#00ACC1' },
-];
-
-const VARIANTS: { id: PaletteVariant; label: string }[] = [
-  { id: 'tonalSpot', label: 'Tonal Spot' },
-  { id: 'vibrant', label: 'Vibrant' },
-  { id: 'expressive', label: 'Expressive' },
-  { id: 'neutral', label: 'Neutral' },
-  { id: 'monochrome', label: 'Monochrome' },
-  { id: 'fidelity', label: 'Fidelity' },
 ];
 
 const EnglishCopy = {
@@ -71,7 +66,7 @@ const EnglishCopy = {
     neutral: 'Neutral',
     monochrome: 'Monochrome',
     fidelity: 'Fidelity',
-  } as Record<PaletteVariant, string>,
+  } as Record<BuiltInVariantName, string>,
   contrastLevel: 'Contrast',
   emissivePanel: 'Display profile',
   panelShortNames: {
@@ -308,18 +303,25 @@ export function SidebarControls({ closable = false }: { readonly closable?: bool
       </section>
 
       <section className="flex flex-col gap-2 pt-1 border-t border-neutral-200 dark:border-neutral-800">
-        <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-          {copy.generationVariant}
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+            {copy.generationVariant}
+          </label>
+          {!(BuiltInVariantNames as readonly string[]).includes(variant.id) && (
+            <span className="rounded-full bg-neutral-200/80 dark:bg-neutral-800 px-2 py-0.5 text-[10px] font-medium text-neutral-700 dark:text-neutral-200 truncate max-w-[130px]">
+              {variant.name}
+            </span>
+          )}
+        </div>
         <Tabs
           label={copy.generationVariant}
           appearance="outline"
           size="md"
           wrap
           columns={2}
-          value={variant}
-          onChange={(id) => dispatch(setVariant(id))}
-          options={VARIANTS.map((item) => ({ id: item.id, label: copy.variantLabels[item.id] }))}
+          value={variant.id}
+          onChange={(id) => dispatch(setVariant(getBuiltInVariant(id as BuiltInVariantName)))}
+          options={BuiltInVariantNames.map((id) => ({ id, label: copy.variantLabels[id] }))}
         />
       </section>
 
