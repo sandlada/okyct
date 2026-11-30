@@ -1,4 +1,4 @@
-/// sRGB / linear RGB three-channel color model.
+/// sRGB or linear RGB channels, each in [0, 1]. The conversion function decides which.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Rgb {
     pub r: f64,

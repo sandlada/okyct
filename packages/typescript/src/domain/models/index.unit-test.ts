@@ -14,8 +14,8 @@ test('domain models barrel exports runtime constants and types', () => {
   assert.equal(GamutMappingModes.length, 2)
   assert.equal(GamutTargets.length, 2)
 
-  const sampleRgb: RGB = { r: 255, g: 128, b: 0 }
+  const sampleRgb: RGB = { r: 1, g: 0.5, b: 0 }
   const sampleOkyct: OKYCT = { h: 45, c: 0.15, t: 60 }
-  assert.equal(sampleRgb.r, 255)
+  assert.equal(sampleRgb.r, 1)
   assert.equal(sampleOkyct.t, 60)
 })
