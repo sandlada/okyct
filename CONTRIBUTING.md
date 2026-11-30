@@ -34,11 +34,14 @@ pnpm install
 
 ## 3. 提交前验证
 
-提交代码或发起 PR 前，必须确保以下两项检查无任何报错：
+提交代码或发起 PR 前，必须确保以下检查无任何报错：
 
 ```bash
 pnpm lint   # 类型检查必须全绿
 pnpm build  # 构建产物必须无错误
+pnpm --filter @sandlada/okyct test   # 核心引擎测试必须通过
 ```
+
+核心包 `@sandlada/okyct` 的 lint、build、test 都从仓库根目录执行：`pnpm --filter @sandlada/okyct lint`、`pnpm --filter @sandlada/okyct build`、`pnpm --filter @sandlada/okyct test`。IIFE 测试读取构建产物，须先 build 再 test。
 
 架构、分层与代码规范详见 [AGENTS.md](./AGENTS.md)。

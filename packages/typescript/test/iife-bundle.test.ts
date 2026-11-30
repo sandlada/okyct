@@ -9,7 +9,7 @@ const TestDir = path.dirname(fileURLToPath(import.meta.url))
 const DistDir = path.resolve(TestDir, '../dist')
 
 interface OkyctGlobal {
-  createTheme: (seed: string, options?: Record<string, unknown>) => {
+  createTheme: (seed: string) => {
     schemes: { light: Record<string, string>; dark: Record<string, string> }
   }
   hexToOkyct: (hex: string) => { h: number; c: number; t: number }
@@ -48,12 +48,9 @@ function evaluateIifeBundle(bundlePath: string): OkyctGlobal {
 }
 
 for (const filename of ['okyct.iife.js', 'okyct.iife.min.js']) {
-  test(`IIFE bundle ${filename} exposes global Okyct and passes core invariants`, (t) => {
+  test(`IIFE bundle ${filename} exposes global Okyct and passes core invariants`, () => {
     const bundlePath = path.join(DistDir, filename)
-    if (!fs.existsSync(bundlePath)) {
-      t.skip(`${filename} not found in dist/; run build first`)
-      return
-    }
+    assert.ok(fs.existsSync(bundlePath), `${filename} not found in dist/; run build first`)
 
     const Okyct = evaluateIifeBundle(bundlePath)
 

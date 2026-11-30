@@ -21,6 +21,12 @@ const physicsPort = {
       smearRiseTimeMs: 4.5,
     }
   },
+  applyBlueBurnInGuard(hex: string): string {
+    return hex
+  },
+  applySubpixelEdgeCompensation(hex: string): string {
+    return hex
+  },
 }
 
 test('auditSchemeContrast verifies all foreground/background pairs pass WCAG AA', () => {

@@ -12,12 +12,14 @@ test('layer-stacking port types define layer, options, and composited result', (
     blendSpace: 'okyct',
   }
   const result: CompositedResult = {
-    hex: '#2563EB',
-    rgb: { r: 37, g: 99, b: 235 },
-    okyct: { h: 263, c: 0.2, t: 40 },
-    steps: [],
+    baseColor: '#2563EB',
+    totalLayers: 0,
+    finalHex: '#2563EB',
+    finalOkyct: { h: 263, c: 0.2, t: 40 },
+    traces: [],
+    blendSpace: 'okyct',
   }
   assert.equal(layer.opacity, 0.08)
   assert.equal(options.blendSpace, 'okyct')
-  assert.equal(result.hex, '#2563EB')
+  assert.equal(result.finalHex, '#2563EB')
 })

@@ -110,9 +110,9 @@
   },
   "scripts": {
     "build": "node --experimental-strip-types scripts/build.ts",
-    "lint": "tsc --noEmit && node --experimental-strip-types scripts/verify-architecture.ts",
-    "test": "node --experimental-strip-types --test test/**/*.test.ts src/**/*.unit-test.ts",
-    "prepublishOnly": "pnpm run lint && pnpm run test && pnpm run build"
+    "lint": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json && node --experimental-strip-types scripts/verify-architecture.ts",
+    "test": "node --experimental-strip-types --test \"test/**/*.test.ts\" \"src/**/*.unit-test.ts\"",
+    "prepublishOnly": "pnpm run lint && pnpm run build && pnpm run test"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

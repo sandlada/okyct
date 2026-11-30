@@ -20,6 +20,12 @@ const physicsPort = {
       smearRiseTimeMs: 4.5,
     }
   },
+  applyBlueBurnInGuard(hex: string): string {
+    return hex
+  },
+  applySubpixelEdgeCompensation(hex: string): string {
+    return hex
+  },
 }
 
 test('auditSchemeCvd returns separability items for protanopia, deuteranopia, tritanopia', () => {
