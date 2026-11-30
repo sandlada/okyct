@@ -49,6 +49,13 @@ fn display_p3_rejects_okyct_to_hex() {
     )
     .unwrap_err();
     assert!(err.message().contains("okyctToHex"));
+
+    let invalid = okyct_to_hex(
+        okyct::Okyct::new(f64::NAN, 0.2, 50.0),
+        ColorConversionOptions::new(GamutTarget::DisplayP3, GamutMappingMode::PreserveTone),
+    )
+    .unwrap_err();
+    assert!(invalid.message().contains("use okyctToDisplayP3Css"));
 }
 
 #[test]

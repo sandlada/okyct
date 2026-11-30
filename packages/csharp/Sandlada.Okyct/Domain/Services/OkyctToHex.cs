@@ -7,11 +7,11 @@ public static partial class ColorScience
     public static string OkyctToHex(OkyctColor okyct, ColorConversionOptions? options = null)
     {
         options ??= new();
-        var rgb = OkyctToRgb(okyct, options);
         if (options.Gamut == GamutTarget.DisplayP3)
         {
             throw new ArgumentException("okyctToHex produces 8-bit sRGB hex strings; use okyctToDisplayP3Css for Display P3 output.");
         }
+        var rgb = OkyctToRgb(okyct, options);
         if (okyct.T <= 0.001)
         {
             return "#000000";

@@ -28,6 +28,10 @@ describe('okyctToHex', () => {
       () => okyctToHex({ h: 250, c: 0.2, t: 50 }, { gamut: 'display-p3' }),
       /use okyctToDisplayP3Css/,
     )
+    assert.throws(
+      () => okyctToHex({ h: Number.NaN, c: 0.2, t: 50 }, { gamut: 'display-p3' }),
+      /use okyctToDisplayP3Css/,
+    )
     assert.throws(() => okyctToHex({ h: 250, c: -0.1, t: 50 }), /Invalid OKYCT coordinates/)
   })
 })

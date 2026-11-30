@@ -143,12 +143,12 @@ pub fn okyct_to_rgb(okyct: Okyct, options: ColorConversionOptions) -> Result<Rgb
 }
 
 pub fn okyct_to_hex(okyct: Okyct, options: ColorConversionOptions) -> Result<String, OkyctError> {
-    let rgb = okyct_to_rgb(okyct, options)?;
     if options.gamut == GamutTarget::DisplayP3 {
         return Err(OkyctError::new(
             "okyctToHex produces 8-bit sRGB hex strings; use okyctToDisplayP3Css for Display P3 output.",
         ));
     }
+    let rgb = okyct_to_rgb(okyct, options)?;
     if okyct.t <= 0.001 {
         return Ok("#000000".to_string());
     }
