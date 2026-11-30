@@ -1,10 +1,10 @@
+use super::harmonize::{harmonize_hex, is_warm_hue};
+use super::tonal_palette::TonalPalette;
 use crate::domain::models::OkyctError;
 use crate::domain::services::hex_to_okyct;
 use crate::ports::inbound::{
     CreatePalettesOptions, PaletteSet, PaletteVariant, TonalPaletteOptions,
 };
-use super::harmonize::{harmonize_hex, is_warm_hue};
-use super::tonal_palette::TonalPalette;
 
 pub fn create_palettes_from_source(
     source_hex: &str,
@@ -19,7 +19,8 @@ pub fn create_palettes_from_source(
 
     let source = hex_to_okyct(source_hex)?;
     let h = source.h;
-    let c = source.c.max(0.04);
+    let c = source.c;
+    let accent = |resolved: f64| if c == 0.0 { 0.0 } else { resolved };
 
     let mut error_hex = "#BA1A1A".to_string();
     let mut warning_hex = "#E69900".to_string();
@@ -43,9 +44,17 @@ pub fn create_palettes_from_source(
 
     match options.variant {
         PaletteVariant::Vibrant => Ok(PaletteSet {
-            primary: TonalPalette::new(h, c.max(0.12), palette_opts)?,
-            secondary: TonalPalette::new((h + 25.0) % 360.0, (c * 0.7).max(0.08), palette_opts)?,
-            tertiary: TonalPalette::new((h + 60.0) % 360.0, (c * 0.85).max(0.1), palette_opts)?,
+            primary: TonalPalette::new(h, accent(c.max(0.12)), palette_opts)?,
+            secondary: TonalPalette::new(
+                (h + 25.0) % 360.0,
+                accent((c * 0.7).max(0.08)),
+                palette_opts,
+            )?,
+            tertiary: TonalPalette::new(
+                (h + 60.0) % 360.0,
+                accent((c * 0.85).max(0.1)),
+                palette_opts,
+            )?,
             neutral: TonalPalette::new(h, neutral_chroma * 1.5, palette_opts)?,
             neutral_variant: TonalPalette::new(h, neutral_variant_chroma * 1.3, palette_opts)?,
             error,
@@ -54,9 +63,17 @@ pub fn create_palettes_from_source(
             info,
         }),
         PaletteVariant::Expressive => Ok(PaletteSet {
-            primary: TonalPalette::new(h, c.max(0.1), palette_opts)?,
-            secondary: TonalPalette::new((h + 90.0) % 360.0, (c * 0.65).max(0.07), palette_opts)?,
-            tertiary: TonalPalette::new((h + 180.0) % 360.0, (c * 0.8).max(0.09), palette_opts)?,
+            primary: TonalPalette::new(h, accent(c.max(0.1)), palette_opts)?,
+            secondary: TonalPalette::new(
+                (h + 90.0) % 360.0,
+                accent((c * 0.65).max(0.07)),
+                palette_opts,
+            )?,
+            tertiary: TonalPalette::new(
+                (h + 180.0) % 360.0,
+                accent((c * 0.8).max(0.09)),
+                palette_opts,
+            )?,
             neutral: TonalPalette::new((h + 15.0) % 360.0, neutral_chroma * 1.4, palette_opts)?,
             neutral_variant: TonalPalette::new(
                 (h + 15.0) % 360.0,
@@ -102,9 +119,17 @@ pub fn create_palettes_from_source(
             info,
         }),
         PaletteVariant::TonalSpot => Ok(PaletteSet {
-            primary: TonalPalette::new(h, c.clamp(0.09, 0.18), palette_opts)?,
-            secondary: TonalPalette::new((h + 15.0) % 360.0, (c * 0.45).max(0.04), palette_opts)?,
-            tertiary: TonalPalette::new((h + 60.0) % 360.0, (c * 0.65).max(0.06), palette_opts)?,
+            primary: TonalPalette::new(h, accent(c.clamp(0.09, 0.18)), palette_opts)?,
+            secondary: TonalPalette::new(
+                (h + 15.0) % 360.0,
+                accent((c * 0.45).max(0.04)),
+                palette_opts,
+            )?,
+            tertiary: TonalPalette::new(
+                (h + 60.0) % 360.0,
+                accent((c * 0.65).max(0.06)),
+                palette_opts,
+            )?,
             neutral: TonalPalette::new(h, neutral_chroma, palette_opts)?,
             neutral_variant: TonalPalette::new(h, neutral_variant_chroma, palette_opts)?,
             error,
@@ -112,5 +137,78 @@ pub fn create_palettes_from_source(
             success,
             info,
         }),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::create_palettes_from_source;
+    use crate::domain::services::hex_to_okyct;
+    use crate::ports::inbound::{CreatePalettesOptions, PaletteVariant, TonalPalettePort};
+
+    fn assert_accent_chroma_zero(seed: &str, variant: PaletteVariant) {
+        let palettes = create_palettes_from_source(
+            seed,
+            CreatePalettesOptions {
+                variant,
+                ..CreatePalettesOptions::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            palettes.primary.target_chroma(),
+            0.0,
+            "{seed} {variant:?} primary",
+            seed = seed,
+            variant = variant
+        );
+        assert_eq!(
+            palettes.secondary.target_chroma(),
+            0.0,
+            "{seed} {variant:?} secondary",
+            seed = seed,
+            variant = variant
+        );
+        assert_eq!(
+            palettes.tertiary.target_chroma(),
+            0.0,
+            "{seed} {variant:?} tertiary",
+            seed = seed,
+            variant = variant
+        );
+    }
+
+    #[test]
+    fn achromatic_seeds_do_not_lift_chroma_along_hue_zero() {
+        for seed in ["#808080", "#000000", "#FFFFFF"] {
+            for variant in [
+                PaletteVariant::Fidelity,
+                PaletteVariant::TonalSpot,
+                PaletteVariant::Vibrant,
+                PaletteVariant::Expressive,
+                PaletteVariant::Neutral,
+            ] {
+                assert_accent_chroma_zero(seed, variant);
+            }
+            let tonal =
+                create_palettes_from_source(seed, CreatePalettesOptions::default()).unwrap();
+            assert_eq!(tonal.neutral.target_chroma(), 0.014);
+        }
+
+        let blue =
+            create_palettes_from_source("#2563EB", CreatePalettesOptions::default()).unwrap();
+        assert!(blue.primary.target_chroma() >= 0.09);
+        assert!(blue.primary.target_chroma() <= 0.18);
+
+        let source = hex_to_okyct("#2563EB").unwrap();
+        let faithful = create_palettes_from_source(
+            "#2563EB",
+            CreatePalettesOptions {
+                variant: PaletteVariant::Fidelity,
+                ..CreatePalettesOptions::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(faithful.primary.target_chroma(), source.c);
     }
 }

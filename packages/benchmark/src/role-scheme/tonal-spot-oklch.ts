@@ -31,7 +31,8 @@ export function buildTonalSpotOklchPalettes(
 ): TonalSpotOklchPalettes {
   const source = hexToOkyct(sourceHex)
   const h = source.h
-  const c = Math.max(0.04, source.c)
+  const c = source.c
+  const accent = (resolved: number) => (c === 0 ? 0 : resolved)
 
   let errorHex = '#BA1A1A'
   if (harmonizeSemantics) {
@@ -42,9 +43,9 @@ export function buildTonalSpotOklchPalettes(
   const neutralVariantChroma = neutralChroma * 2.2
 
   return {
-    primary: { h, c: Math.max(0.09, Math.min(0.18, c)) },
-    secondary: { h: (h + 15) % 360, c: Math.max(0.04, c * 0.45) },
-    tertiary: { h: (h + 60) % 360, c: Math.max(0.06, c * 0.65) },
+    primary: { h, c: accent(Math.max(0.09, Math.min(0.18, c))) },
+    secondary: { h: (h + 15) % 360, c: accent(Math.max(0.04, c * 0.45)) },
+    tertiary: { h: (h + 60) % 360, c: accent(Math.max(0.06, c * 0.65)) },
     neutral: { h, c: neutralChroma },
     neutralVariant: { h, c: neutralVariantChroma },
     error: axisFromHex(errorHex),

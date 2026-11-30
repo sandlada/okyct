@@ -189,13 +189,14 @@ function buildTerrainRoleRamp(
 
 export function buildTerrainRoleRamps(seedHex: string, isDark: boolean, steps = 128): TerrainRoleRamps {
   const base = hexToOkyct(seedHex)
-  const sourceChroma = Math.max(0.04, base.c)
+  const sourceChroma = base.c
   const neutralChroma = ((base.h >= 20 && base.h <= 110) || base.h >= 340) ? 0.012 : 0.014
+  const achromatic = sourceChroma === 0
 
   const primaryHue = base.h
-  const primaryChroma = Math.max(0.09, Math.min(0.18, sourceChroma))
+  const primaryChroma = achromatic ? 0 : Math.max(0.09, Math.min(0.18, sourceChroma))
   const tertiaryHue = (base.h + 60) % 360
-  const tertiaryChroma = Math.max(0.06, sourceChroma * 0.65)
+  const tertiaryChroma = achromatic ? 0 : Math.max(0.06, sourceChroma * 0.65)
   const surfaceHue = base.h
   const surfaceChroma = neutralChroma * 2.2
 

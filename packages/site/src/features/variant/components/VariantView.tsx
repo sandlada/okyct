@@ -149,7 +149,8 @@ function PolarHueWheel({
         const radius = Math.max(18, Math.min(84, (coord.chroma / 0.25) * 84))
         const px = 120 + Math.cos(rad) * radius
         const py = 120 + Math.sin(rad) * radius
-        const swatch = okyctToHex({ h: coord.hue, c: Math.max(0.04, coord.chroma), t: 58 })
+        const swatchChroma = coord.chroma === 0 ? 0 : Math.max(0.04, coord.chroma)
+        const swatch = okyctToHex({ h: coord.hue, c: swatchChroma, t: 58 })
         return (
           <g key={role}>
             <line x1="120" y1="120" x2={px} y2={py} stroke={swatch} strokeWidth="2" strokeOpacity="0.8" />

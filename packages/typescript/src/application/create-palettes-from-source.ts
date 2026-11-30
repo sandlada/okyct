@@ -35,7 +35,8 @@ export function createPalettesFromSource(
 
   const source = hexToOkyct(sourceHex)
   const h = source.h
-  const c = Math.max(0.04, source.c)
+  const c = source.c
+  const accentChroma = (resolved: number) => (c === 0 ? 0 : resolved)
 
   let errorHex = '#BA1A1A'
   let warningHex = '#E69900'
@@ -60,9 +61,9 @@ export function createPalettesFromSource(
   switch (variant) {
     case 'vibrant':
       return {
-        primary: new TonalPalette(h, Math.max(0.12, c), paletteOpts),
-        secondary: new TonalPalette((h + 25) % 360, Math.max(0.08, c * 0.7), paletteOpts),
-        tertiary: new TonalPalette((h + 60) % 360, Math.max(0.1, c * 0.85), paletteOpts),
+        primary: new TonalPalette(h, accentChroma(Math.max(0.12, c)), paletteOpts),
+        secondary: new TonalPalette((h + 25) % 360, accentChroma(Math.max(0.08, c * 0.7)), paletteOpts),
+        tertiary: new TonalPalette((h + 60) % 360, accentChroma(Math.max(0.1, c * 0.85)), paletteOpts),
         neutral: new TonalPalette(h, neutralChroma * 1.5, paletteOpts),
         neutralVariant: new TonalPalette(h, neutralVariantChroma * 1.3, paletteOpts),
         error: errorPalette,
@@ -73,9 +74,9 @@ export function createPalettesFromSource(
 
     case 'expressive':
       return {
-        primary: new TonalPalette(h, Math.max(0.1, c), paletteOpts),
-        secondary: new TonalPalette((h + 90) % 360, Math.max(0.07, c * 0.65), paletteOpts),
-        tertiary: new TonalPalette((h + 180) % 360, Math.max(0.09, c * 0.8), paletteOpts),
+        primary: new TonalPalette(h, accentChroma(Math.max(0.1, c)), paletteOpts),
+        secondary: new TonalPalette((h + 90) % 360, accentChroma(Math.max(0.07, c * 0.65)), paletteOpts),
+        tertiary: new TonalPalette((h + 180) % 360, accentChroma(Math.max(0.09, c * 0.8)), paletteOpts),
         neutral: new TonalPalette((h + 15) % 360, neutralChroma * 1.4, paletteOpts),
         neutralVariant: new TonalPalette((h + 15) % 360, neutralVariantChroma * 1.3, paletteOpts),
         error: errorPalette,
@@ -126,9 +127,9 @@ export function createPalettesFromSource(
     case 'tonalSpot':
     default:
       return {
-        primary: new TonalPalette(h, Math.max(0.09, Math.min(0.18, c)), paletteOpts),
-        secondary: new TonalPalette((h + 15) % 360, Math.max(0.04, c * 0.45), paletteOpts),
-        tertiary: new TonalPalette((h + 60) % 360, Math.max(0.06, c * 0.65), paletteOpts),
+        primary: new TonalPalette(h, accentChroma(Math.max(0.09, Math.min(0.18, c))), paletteOpts),
+        secondary: new TonalPalette((h + 15) % 360, accentChroma(Math.max(0.04, c * 0.45)), paletteOpts),
+        tertiary: new TonalPalette((h + 60) % 360, accentChroma(Math.max(0.06, c * 0.65)), paletteOpts),
         neutral: new TonalPalette(h, neutralChroma, paletteOpts),
         neutralVariant: new TonalPalette(h, neutralVariantChroma, paletteOpts),
         error: errorPalette,

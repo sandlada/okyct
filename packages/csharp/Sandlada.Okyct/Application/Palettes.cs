@@ -13,7 +13,8 @@ public static class Palettes
 
         var source = HexToOkyct(sourceHex);
         var h = source.H;
-        var c = Math.Max(0.04, source.C);
+        var c = source.C;
+        double Accent(double resolved) => c == 0 ? 0 : resolved;
         var neutral = IsWarmHue(h) ? 0.012 : 0.014;
         var neutralVariant = neutral * 2.2;
 
@@ -35,17 +36,17 @@ public static class Palettes
 
         return options.Variant switch
         {
-            PaletteVariant.Vibrant => Set(Math.Max(0.12, c), (h + 25) % 360, Math.Max(0.08, c * 0.7),
-                (h + 60) % 360, Math.Max(0.1, c * 0.85), h, neutral * 1.5, neutralVariant * 1.3),
-            PaletteVariant.Expressive => Set(Math.Max(0.1, c), (h + 90) % 360, Math.Max(0.07, c * 0.65),
-                (h + 180) % 360, Math.Max(0.09, c * 0.8), (h + 15) % 360, neutral * 1.4, neutralVariant * 1.3),
+            PaletteVariant.Vibrant => Set(Accent(Math.Max(0.12, c)), (h + 25) % 360, Accent(Math.Max(0.08, c * 0.7)),
+                (h + 60) % 360, Accent(Math.Max(0.1, c * 0.85)), h, neutral * 1.5, neutralVariant * 1.3),
+            PaletteVariant.Expressive => Set(Accent(Math.Max(0.1, c)), (h + 90) % 360, Accent(Math.Max(0.07, c * 0.65)),
+                (h + 180) % 360, Accent(Math.Max(0.09, c * 0.8)), (h + 15) % 360, neutral * 1.4, neutralVariant * 1.3),
             PaletteVariant.Neutral => Set(Math.Min(0.08, c * 0.6), h, Math.Min(0.04, c * 0.35),
                 (h + 40) % 360, Math.Min(0.05, c * 0.45), h, neutral * 0.8, neutralVariant * 0.8),
             PaletteVariant.Monochrome => Set(0, h, 0, h, 0, h, 0, 0),
             PaletteVariant.Fidelity => Set(c, (h + 15) % 360, c * 0.5, (h + 30) % 360, c * 0.7,
                 h, neutral, neutralVariant),
-            _ => Set(Math.Max(0.09, Math.Min(0.18, c)), (h + 15) % 360, Math.Max(0.04, c * 0.45),
-                (h + 60) % 360, Math.Max(0.06, c * 0.65), h, neutral, neutralVariant)
+            _ => Set(Accent(Math.Max(0.09, Math.Min(0.18, c))), (h + 15) % 360, Accent(Math.Max(0.04, c * 0.45)),
+                (h + 60) % 360, Accent(Math.Max(0.06, c * 0.65)), h, neutral, neutralVariant)
         };
     }
 

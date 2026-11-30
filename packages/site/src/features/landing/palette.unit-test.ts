@@ -20,4 +20,12 @@ describe('landing/palette', () => {
     assert.ok(roles !== null)
     assert.ok(Object.keys(roles).length > 0)
   })
+
+  it('keeps gray terrain accents achromatic', () => {
+    const roles = buildTerrainRoleRamps('#808080', false, 4)
+    for (const hex of [...roles.primary.low, ...roles.primary.high, ...roles.tertiary.low, ...roles.tertiary.high]) {
+      assert.equal(hex.slice(1, 3), hex.slice(3, 5), hex)
+      assert.equal(hex.slice(3, 5), hex.slice(5, 7), hex)
+    }
+  })
 })

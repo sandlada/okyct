@@ -108,6 +108,14 @@ export function resolveRoleCoordinate(
   config: VariantRoleOffsetConfig
 ): ResolvedVariantRoleCoord {
   const hue = normalizeHue(sourceHue + config.hueOffset)
+  if (sourceChroma === 0 && config.chromaScale > 0) {
+    return {
+      role,
+      hueOffset: config.hueOffset,
+      hue,
+      chroma: 0,
+    }
+  }
   const minC = Math.max(0, Math.min(config.chromaMin, config.chromaMax))
   const maxC = Math.max(minC, config.chromaMax)
   const scaled = Math.max(0, sourceChroma * config.chromaScale)
@@ -125,7 +133,7 @@ export function resolveAllRoleCoordinates(
   roles: VariantRoleMap
 ): Record<VariantEditableRole, ResolvedVariantRoleCoord> {
   const source = hexToOkyct(sourceHex)
-  const seedChroma = Math.max(0.04, source.c)
+  const seedChroma = source.c
   return {
     primary: resolveRoleCoordinate(source.h, seedChroma, 'primary', roles.primary),
     secondary: resolveRoleCoordinate(source.h, seedChroma, 'secondary', roles.secondary),
