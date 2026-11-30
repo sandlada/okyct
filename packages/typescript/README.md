@@ -14,18 +14,17 @@ OKYCT 感知色彩模型与自发光动态配色引擎（TypeScript 核心实现
 
 ## 快速使用
 
-```typescript
-import { createTheme, exportTheme, TokenExportFormats } from '@sandlada/okyct'
+```ts
+import { createTheme } from '@sandlada/okyct'
 
-const theme = createTheme('#3B82F6', {
-  variant: 'tonalSpot',
+const theme = createTheme({
+  sourceHex: '#3B82F6',
+  variant: 'vibrant',
   contrastLevel: 0,
-  panelType: 'amoled-anti-smear',
+  emissive: { profile: 'amoled-anti-smear' },
 })
 
-const css = exportTheme(theme, {
-  format: TokenExportFormats.CssVariables,
-})
+const css = theme.export('css')
 ```
 
 `scheme()`、`tokens()`、`auditContrast()` 与 `analyzeEmissive()` 在省略 `mode` 时默认为 `'dark'`。
